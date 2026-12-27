@@ -1,0 +1,22 @@
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and package-manager caches
+node_modules/
+.pnpm-store/
+
+# Build and test output
+dist/
+build/
+.next/
+coverage/
+*.tsbuildinfo
+apps/web/public/widget.js
+
+# Logs and editor files
+*.log
+.DS_Store
+.idea/
+.vscode/

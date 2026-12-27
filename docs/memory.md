@@ -4,11 +4,11 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 
 ## Current Project Status
 
-- **State:** Planning documentation and a public-facing README are present. A Git repository exists and tracks `origin/main`; application source code, workspace tooling, Docker files, and tests have not been created.
+- **State:** Phase 0 is in progress. The pnpm workspace, strict TypeScript and ESLint tooling, placeholder Next.js Web app, Express liveness route, and CI workflow are present. No feedback product features, Docker deployment, or automated test cases exist yet.
 - **Working name:** PinDrop. It is a placeholder and may be renamed consistently before implementation.
 - **MVP target:** Self-hosted staging-site widget and owner dashboard with no-login review links, anchored pins, replies, triage statuses, deep-link jump-back, and bounded technical context.
 - **Documentation present:** Root `README.md` plus `docs/prd.md`, `docs/architecture.md`, `docs/design.md`, `docs/rules.md`, `docs/task.md`, `docs/build-plan.md`, and this file.
-- **Next executable step:** Phase 0, task P0.1 in [task.md](task.md), using the dependency and exit-gate sequence in [build-plan.md](build-plan.md).
+- **Next executable step:** Confirm the pushed CI workflow for P0.4, then start P1.1 shared schemas in [task.md](task.md).
 
 ## Locked Architectural Decisions
 
@@ -37,11 +37,13 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 - A pin's stored `pageUrl` is origin + pathname. Query parameters and fragments, especially `pindrop_token`, are excluded. Page matching and list access use this normalized key.
 - A dashboard **Open on site** action issues a fresh 14-day link because token hashes cannot be reversed. The action must disclose that it creates a new bearer capability.
 - The widget's closed Shadow DOM does not make the token private from other scripts running on the staging origin; use trusted staging sites and a no-referrer policy.
-- No application tests or build commands exist yet. Do not mark Phase 0 coding tasks complete based on the documents alone.
+- Build commands exist, but the test runners currently execute zero test cases; substantive API, Web, and widget tests begin in their planned phases.
+- Phase 0 uses Next.js 16.5.3 with webpack for dev/build because Turbopack's CSS worker could not bind a local process port in the development sandbox. Tailwind CSS 4.3.5 uses `postcss.config.mjs` and `app/globals.css` rather than a required Tailwind config file. Revisit bundler choice only with a passing equivalent build.
+- pnpm 11 requires an explicit build-script allowlist; `pnpm-workspace.yaml` allows `esbuild` for the API development tool. No blanket dependency-script approval is configured.
 
 ## Active Phase
 
-**Phase 0 — Repo and Tooling Setup.** All task checkboxes are open. Start with P0.1; follow the milestone sequence in [build-plan.md](build-plan.md) and the completion gate in [rules.md](rules.md). Git initialization is already done, but pnpm workspace setup remains open.
+**Phase 0 — Repo and Tooling Setup.** P0.1–P0.3 passed local verification. P0.4 remains open until the remote CI workflow passes on a clean checkout. Then move to P1.1.
 
 ## Session Changelog
 
@@ -50,6 +52,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 | 1 | 2026-12-27 | Initial documentation scaffold | Created the six requested Markdown files with v1 scope, data/API/security contract, design, engineering rules, ordered tasks, and durable decisions. Verified file presence, cross-links, and absence of unfinished placeholders. No application code or tests were run. | Review open product/security choices, then begin P0.1. |
 | 2 | 2026-12-27 | Repository README | Added a project landing page with planned workflow, architecture, scope, security model, contribution path, and an explicit pre-implementation status. Updated memory; Phase 0 tasks remain open. Verified local documentation links and README claims against the six planning documents. | Begin P0.1 workspace setup. |
 | 3 | 2026-12-27 | Build execution plan | Added `docs/build-plan.md` with dependencies, phase demonstrations, verification layers, risk controls, and release gate. Reordered widget tasks so submission follows selector, geometry, and context capture; aligned README and checklist. Verified seven-doc cross-links, README links, 41 unique task IDs, and `git diff --check`. No application code or tests were run. | Begin P0.1 workspace setup. |
+| 4 | 2026-12-27 | Phase 0 local scaffold (P0.1–P0.3) | Created workspace manifests/lockfile, strict TS/ESLint scripts, Next.js/Tailwind placeholder, Express liveness route, and CI workflow. `CI=true pnpm install --frozen-lockfile --offline`, `pnpm typecheck`, `pnpm lint`, `pnpm test` (0 test cases), and `pnpm build` passed. Local HTTP checks returned the Web page and `{ status: 'ok' }` directly and through the Web rewrite. An injected type error made typecheck fail, then was removed. Remote CI verification is pending. | Confirm P0.4 CI, then begin P1.1. |
 
 For future entries, record the phase/task IDs, files or API behavior changed, exact commands and results, decisions made, unresolved risks, and the next task. Append rows; do not rewrite past entries to imply work that was not done.
 

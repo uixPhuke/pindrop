@@ -4,7 +4,7 @@
 
 PinDrop is a planned open-source alternative to hosted website review tools such as Markup.io and BugHerd. A developer will add one script tag to a staging site, send a review link, and receive comments pinned to the elements clients are looking at. Owners will triage feedback in a dashboard and jump back to each pin on the live page.
 
-**Project status:** Specification and build planning are complete. The application, installable packages, Docker stack, and runnable demo have not been built yet. The working name may change. Start with the [build plan](docs/build-plan.md) and [implementation checklist](docs/task.md) if you want to help build v1; there are no working installation commands at this stage.
+**Project status:** Phase 0 workspace setup is underway. The pnpm monorepo, a placeholder Web page, and an API liveness route exist; the review product, Docker stack, and deployable release do not. The working name may change. Start with the [build plan](docs/build-plan.md) and [implementation checklist](docs/task.md) if you want to help build v1; there are no production installation instructions yet.
 
 ## Why PinDrop?
 
@@ -21,7 +21,7 @@ The intended users are freelancers, small agencies, and frontend teams reviewing
 5. **Triage and reply.** The owner reviews pins in List or Kanban view, filters by page, status, or device, replies in threads, and moves items through **Open → In Progress → Resolved**.
 6. **Jump back to the site.** The owner opens a pin's deep link to scroll to the target element. If the DOM has changed, the widget shows an approximate location.
 
-This is a product plan, not a claim that the workflow is available in the current repository. See the [product requirements](docs/prd.md) for the v1 acceptance criteria.
+This is a product plan; the review workflow is not available in the current repository. See the [product requirements](docs/prd.md) for the v1 acceptance criteria.
 
 ## Scope
 
@@ -66,7 +66,7 @@ The intended embed shape is:
 
 `feedback.example.com` and `pk_example` are illustrative. The dashboard will generate the actual script tag after the widget and Web service are implemented. The staging site's Content Security Policy will need to allow that origin in `script-src` and `connect-src`.
 
-Production self-hosting is planned around an HTTPS reverse proxy, a persistent MongoDB volume, `docker-compose.yml`, and `.env.example`. Those files do not exist yet. The implementation plan includes documenting setup, upgrades, and backups before a v1 release.
+Production self-hosting is planned around an HTTPS reverse proxy, a persistent MongoDB volume, `docker-compose.yml`, and `.env.example`. Those deployment files do not exist yet. The implementation plan includes documenting setup, upgrades, and backups before a v1 release.
 
 ## Security and privacy model
 

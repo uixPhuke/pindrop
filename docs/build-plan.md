@@ -1,6 +1,6 @@
 # PinDrop v1 build plan
 
-This document turns the [task checklist](task.md) into an execution sequence with dependency gates and evidence for each milestone. It is a planning artifact; no application source or deployment stack exists yet. Product scope is defined in the [PRD](prd.md), technical contracts in [architecture.md](architecture.md), UI behavior in [design.md](design.md), and the task completion rules in [rules.md](rules.md). Preserve decisions and actual results in [memory.md](memory.md).
+This document turns the [task checklist](task.md) into an execution sequence with dependency gates and evidence for each milestone. A minimal Phase 0 Web/API scaffold now exists; product features and the deployment stack do not. Product scope is defined in the [PRD](prd.md), technical contracts in [architecture.md](architecture.md), UI behavior in [design.md](design.md), and the task completion rules in [rules.md](rules.md). Preserve decisions and actual results in [memory.md](memory.md).
 
 ## Goal and release boundary
 
@@ -15,7 +15,7 @@ Keep screenshots, third-party integrations, team invitations, real-time updates,
 - **Source of truth:** Shared Zod schemas implement the transport contract; the architecture document remains the human-readable contract. When the contract changes, update both in the same task.
 - **Evidence:** For each completed task, record the changed behavior, relevant verification commands and outcomes, and the next task in [memory.md](memory.md). Check its box only after the [rules.md completion gate](rules.md#task-completion-gate) passes.
 - **Integration cadence:** Run the API integration suite after API changes, the widget size and isolation checks after widget changes, and a full owner-to-guest smoke flow at every phase exit where both sides exist. Run the full release gate in P5.5.
-- **Repository state:** Git and the planning README already exist. P0.1 creates the pnpm workspace; it does not repeat Git initialization. README installation instructions become operational in P5.4.
+- **Repository state:** Git, the planning README, and the pnpm workspace exist. README installation instructions become operational in P5.4.
 
 ## Milestones and dependencies
 
