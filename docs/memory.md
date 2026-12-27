@@ -4,11 +4,11 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 
 ## Current Project Status
 
-- **State:** Phase 0 is in progress. The pnpm workspace, strict TypeScript and ESLint tooling, placeholder Next.js Web app, Express liveness route, and CI workflow are present. No feedback product features, Docker deployment, or automated test cases exist yet.
+- **State:** Phase 0 is complete. The pnpm workspace, strict TypeScript and ESLint tooling, placeholder Next.js Web app, Express liveness route, and passing GitHub CI workflow are present. No feedback product features, Docker deployment, or automated test cases exist yet.
 - **Working name:** PinDrop. It is a placeholder and may be renamed consistently before implementation.
 - **MVP target:** Self-hosted staging-site widget and owner dashboard with no-login review links, anchored pins, replies, triage statuses, deep-link jump-back, and bounded technical context.
 - **Documentation present:** Root `README.md` plus `docs/prd.md`, `docs/architecture.md`, `docs/design.md`, `docs/rules.md`, `docs/task.md`, `docs/build-plan.md`, and this file.
-- **Next executable step:** Confirm the pushed CI workflow for P0.4, then start P1.1 shared schemas in [task.md](task.md).
+- **Next executable step:** P1.1 shared Zod schemas in [task.md](task.md).
 
 ## Locked Architectural Decisions
 
@@ -43,7 +43,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 
 ## Active Phase
 
-**Phase 0 — Repo and Tooling Setup.** P0.1–P0.3 passed local verification. P0.4 remains open until the remote CI workflow passes on a clean checkout. Then move to P1.1.
+**Phase 1 — Shared Schemas and API Core.** Phase 0 tasks P0.1–P0.4 passed local checks and the clean GitHub CI run. Start P1.1.
 
 ## Session Changelog
 
@@ -53,6 +53,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 | 2 | 2026-12-27 | Repository README | Added a project landing page with planned workflow, architecture, scope, security model, contribution path, and an explicit pre-implementation status. Updated memory; Phase 0 tasks remain open. Verified local documentation links and README claims against the six planning documents. | Begin P0.1 workspace setup. |
 | 3 | 2026-12-27 | Build execution plan | Added `docs/build-plan.md` with dependencies, phase demonstrations, verification layers, risk controls, and release gate. Reordered widget tasks so submission follows selector, geometry, and context capture; aligned README and checklist. Verified seven-doc cross-links, README links, 41 unique task IDs, and `git diff --check`. No application code or tests were run. | Begin P0.1 workspace setup. |
 | 4 | 2026-12-27 | Phase 0 local scaffold (P0.1–P0.3) | Created workspace manifests/lockfile, strict TS/ESLint scripts, Next.js/Tailwind placeholder, Express liveness route, and CI workflow. `CI=true pnpm install --frozen-lockfile --offline`, `pnpm typecheck`, `pnpm lint`, `pnpm test` (0 test cases), and `pnpm build` passed. Local HTTP checks returned the Web page and `{ status: 'ok' }` directly and through the Web rewrite. An injected type error made typecheck fail, then was removed. Remote CI verification is pending. | Confirm P0.4 CI, then begin P1.1. |
+| 5 | 2026-12-27 | Phase 0 complete (P0.4) | GitHub Actions run [52147825089](https://github.com/uixPhuke/pindrop/actions/runs/52147825089) passed on commit `ac10a6a`: frozen install, typecheck, lint, test, and build. Local injected type error previously failed typecheck as intended. No widget bundle exists yet, so the gzip gate remains scheduled for P3.1. | Begin P1.1 shared schemas. |
 
 For future entries, record the phase/task IDs, files or API behavior changed, exact commands and results, decisions made, unresolved risks, and the next task. Append rows; do not rewrite past entries to imply work that was not done.
 
