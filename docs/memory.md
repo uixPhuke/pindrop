@@ -4,10 +4,10 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 
 ## Current Project Status
 
-- **State:** Planning documentation drafted; application source code, repository tooling, Docker files, tests, and Git repository have not been created in this workspace.
+- **State:** Planning documentation and a public-facing README are present. A Git repository exists and tracks `origin/main`; application source code, workspace tooling, Docker files, and tests have not been created.
 - **Working name:** PinDrop. It is a placeholder and may be renamed consistently before implementation.
 - **MVP target:** Self-hosted staging-site widget and owner dashboard with no-login review links, anchored pins, replies, triage statuses, deep-link jump-back, and bounded technical context.
-- **Documentation present:** `docs/prd.md`, `docs/architecture.md`, `docs/design.md`, `docs/rules.md`, `docs/task.md`, and this file.
+- **Documentation present:** Root `README.md` plus `docs/prd.md`, `docs/architecture.md`, `docs/design.md`, `docs/rules.md`, `docs/task.md`, and this file.
 - **Next executable step:** Phase 0, task P0.1 in [task.md](task.md), after the team reviews the decisions below.
 
 ## Locked Architectural Decisions
@@ -48,6 +48,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 | Entry | Date | Milestone | Changes and verification | Next action |
 | --- | --- | --- | --- | --- |
 | 1 | 2026-12-27 | Initial documentation scaffold | Created the six requested Markdown files with v1 scope, data/API/security contract, design, engineering rules, ordered tasks, and durable decisions. Verified file presence, cross-links, and absence of unfinished placeholders. No application code or tests were run. | Review open product/security choices, then begin P0.1. |
+| 2 | 2026-12-27 | Repository README | Added a project landing page with planned workflow, architecture, scope, security model, contribution path, and an explicit pre-implementation status. Updated memory; Phase 0 tasks remain open. Verified local documentation links and README claims against the six planning documents. | Begin P0.1 workspace setup. |
 
 For future entries, record the phase/task IDs, files or API behavior changed, exact commands and results, decisions made, unresolved risks, and the next task. Append rows; do not rewrite past entries to imply work that was not done.
 
