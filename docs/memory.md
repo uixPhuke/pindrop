@@ -4,11 +4,11 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 
 ## Current Project Status
 
-- **State:** Phase 0 and P1.1 are complete. The workspace, Web/API scaffolds, CI, and shared Zod request/response schemas exist. The shared package has seven passing schema tests. Persistence, feedback endpoints, widget UI, and Docker deployment have not been implemented.
+- **State:** Phase 0 and P1.1–P1.2 are complete. The workspace, Web/API scaffolds, CI, shared Zod schemas, environment validation, and MongoDB models exist. Shared and API tests cover schemas, indexes, readiness, and transactions. Feedback endpoints, widget UI, and Docker deployment have not been implemented.
 - **Working name:** PinDrop. It is a placeholder and may be renamed consistently before implementation.
 - **MVP target:** Self-hosted staging-site widget and owner dashboard with no-login review links, anchored pins, replies, triage statuses, deep-link jump-back, and bounded technical context.
 - **Documentation present:** Root `README.md` plus `docs/prd.md`, `docs/architecture.md`, `docs/design.md`, `docs/rules.md`, `docs/task.md`, `docs/build-plan.md`, and this file.
-- **Next executable step:** P1.2 environment validation, MongoDB models, and isolated test replica set in [task.md](task.md).
+- **Next executable step:** P1.3 request ID, validation, rate-limit, and centralized error middleware in [task.md](task.md).
 
 ## Locked Architectural Decisions
 
@@ -37,13 +37,15 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 - A pin's stored `pageUrl` is origin + pathname. Query parameters and fragments, especially `pindrop_token`, are excluded. Page matching and list access use this normalized key.
 - A dashboard **Open on site** action issues a fresh 14-day link because token hashes cannot be reversed. The action must disclose that it creates a new bearer capability.
 - The widget's closed Shadow DOM does not make the token private from other scripts running on the staging origin; use trusted staging sites and a no-referrer policy.
-- The shared package now has seven schema tests. API, Web, and widget test runners still execute zero cases until their planned phases.
+- The shared package has seven schema tests and the API has two database/environment tests. Web and widget test runners still execute zero cases until their planned phases.
+- API tests start a disposable local `mongod` single-node replica set when available. GitHub CI starts `mongo:8.0` and supplies `PINDROP_TEST_MONGODB_URI`; the fixture initiates the replica set. A plain standalone MongoDB server cannot verify the planned transactions.
+- Mongoose models use `strict: true`; `strict: 'throw'` interfered with Mongoose 9 transaction rollback bookkeeping for nested documents. Shared/API Zod schemas reject unknown write fields before persistence.
 - Phase 0 uses Next.js 16.5.3 with webpack for dev/build because Turbopack's CSS worker could not bind a local process port in the development sandbox. Tailwind CSS 4.3.5 uses `postcss.config.mjs` and `app/globals.css` rather than a required Tailwind config file. Revisit bundler choice only with a passing equivalent build.
 - pnpm 11 requires an explicit build-script allowlist; `pnpm-workspace.yaml` allows `esbuild` for the API development tool. No blanket dependency-script approval is configured.
 
 ## Active Phase
 
-**Phase 1 — Shared Schemas and API Core.** Phase 0 and P1.1 are complete. Start P1.2; API persistence and endpoint work remain open.
+**Phase 1 — Shared Schemas and API Core.** Phase 0 and P1.1–P1.2 are complete. Start P1.3; API endpoint work remains open.
 
 ## Session Changelog
 
@@ -55,6 +57,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 | 4 | 2026-12-27 | Phase 0 local scaffold (P0.1–P0.3) | Created workspace manifests/lockfile, strict TS/ESLint scripts, Next.js/Tailwind placeholder, Express liveness route, and CI workflow. `CI=true pnpm install --frozen-lockfile --offline`, `pnpm typecheck`, `pnpm lint`, `pnpm test` (0 test cases), and `pnpm build` passed. Local HTTP checks returned the Web page and `{ status: 'ok' }` directly and through the Web rewrite. An injected type error made typecheck fail, then was removed. Remote CI verification is pending. | Confirm P0.4 CI, then begin P1.1. |
 | 5 | 2026-12-27 | Phase 0 complete (P0.4) | GitHub Actions run [52147825089](https://github.com/uixPhuke/pindrop/actions/runs/52147825089) passed on commit `ac10a6a`: frozen install, typecheck, lint, test, and build. Local injected type error previously failed typecheck as intended. No widget bundle exists yet, so the gzip gate remains scheduled for P3.1. | Begin P1.1 shared schemas. |
 | 6 | 2026-12-27 | Shared schemas (P1.1) | Added pinned Zod 4.6.7 schemas for auth, projects, review links, pins, replies, pagination, health, and API errors, with inferred types and seven valid/invalid payload tests. `CI=true pnpm install --frozen-lockfile --offline`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build` passed; the shared runtime export resolved from the API package. | Begin P1.2 MongoDB models and test replica set. |
+| 7 | 2026-12-27 | MongoDB core (P1.2) | Added API environment validation, MongoDB connection/readiness functions, full User/Project/Pin/Reply Mongoose schemas and indexes, and an isolated replica-set test fixture. Added CI MongoDB container for integration tests. `CI=true pnpm install --frozen-lockfile --offline`, `pnpm typecheck`, `pnpm lint`, `pnpm build`, and `pnpm test` passed locally (7 shared and 2 API tests); transaction commit and rollback succeeded. | Verify pushed CI, then begin P1.3 middleware. |
 
 For future entries, record the phase/task IDs, files or API behavior changed, exact commands and results, decisions made, unresolved risks, and the next task. Append rows; do not rewrite past entries to imply work that was not done.
 

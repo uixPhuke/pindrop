@@ -14,6 +14,7 @@ jobs:
     env:
       CI: 'true'
       NEXT_TELEMETRY_DISABLED: '1'
+      PINDROP_TEST_MONGODB_URI: mongodb://127.0.0.1:27017/pindrop_test
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -27,7 +28,12 @@ jobs:
         run: pnpm typecheck
       - name: Lint
         run: pnpm lint
+      - name: Start isolated MongoDB replica-set fixture
+        run: docker run --detach --rm --name pindrop-test-mongo --publish 27017:27017 mongo:8.0 --replSet pindropTest --bind_ip_all
       - name: Test
         run: pnpm test
       - name: Build
         run: pnpm build
+      - name: Stop test MongoDB
+        if: always()
+        run: docker rm --force pindrop-test-mongo || true

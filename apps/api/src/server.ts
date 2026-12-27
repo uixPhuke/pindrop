@@ -1,7 +1,18 @@
 import { app } from './app.js';
+import { readEnv } from './config/env.js';
+import { connectDatabase, disconnectDatabase } from './config/db.js';
 
-const port = Number.parseInt(process.env.PORT ?? '4000', 10);
+const env = readEnv();
+await connectDatabase(env.mongodbUri);
 
-app.listen(port, () => {
-  process.stdout.write(`PinDrop API listening on ${port}\n`);
+const server = app.listen(env.port, () => {
+  process.stdout.write(`PinDrop API listening on ${env.port}\n`);
 });
+
+async function shutdown() {
+  server.close();
+  await disconnectDatabase();
+}
+
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);
