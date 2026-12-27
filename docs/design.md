@@ -85,4 +85,5 @@ The panel shows the first comment and all replies in chronological order, author
 - [architecture.md](architecture.md): API, storage, anchoring, and security.
 - [rules.md](rules.md): code and verification conventions.
 - [task.md](task.md): implementation order.
+- [build-plan.md](build-plan.md): milestones and verification evidence.
 - [memory.md](memory.md): durable project decisions.

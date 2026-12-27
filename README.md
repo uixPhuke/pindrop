@@ -4,7 +4,7 @@
 
 PinDrop is a planned open-source alternative to hosted website review tools such as Markup.io and BugHerd. A developer will add one script tag to a staging site, send a review link, and receive comments pinned to the elements clients are looking at. Owners will triage feedback in a dashboard and jump back to each pin on the live page.
 
-**Project status:** Specification and task planning are complete. The application, installable packages, Docker stack, and runnable demo have not been built yet. The working name may change. Start with the [implementation checklist](docs/task.md) if you want to help build v1; there are no working installation commands at this stage.
+**Project status:** Specification and build planning are complete. The application, installable packages, Docker stack, and runnable demo have not been built yet. The working name may change. Start with the [build plan](docs/build-plan.md) and [implementation checklist](docs/task.md) if you want to help build v1; there are no working installation commands at this stage.
 
 ## Why PinDrop?
 
@@ -87,11 +87,12 @@ These are implementation requirements, not current security guarantees. The full
 | [Design](docs/design.md) | Widget and dashboard UI, states, accessibility |
 | [Engineering rules](docs/rules.md) | Code conventions, tests, completion gate, commits |
 | [Implementation tasks](docs/task.md) | Ordered, checkable v1 work |
+| [Build plan](docs/build-plan.md) | Dependencies, milestone demonstrations, risks, and release gate |
 | [Project memory](docs/memory.md) | Locked decisions, active phase, session history |
 
 ## Contributing
 
-The project is in **Phase 0: repository and tooling setup**. The best starting point is a focused task in [docs/task.md](docs/task.md). Read the relevant product and architecture sections first, follow the [engineering rules](docs/rules.md), and update the task checklist and [project memory](docs/memory.md) when a milestone is complete. Use Conventional Commits, such as `feat(widget): add anchored pin composer`.
+The project is in **Phase 0: repository and tooling setup**. Read the [build plan](docs/build-plan.md), then choose a focused task in [docs/task.md](docs/task.md). Read the relevant product and architecture sections, follow the [engineering rules](docs/rules.md), and update the task checklist and [project memory](docs/memory.md) when a milestone is complete. Use Conventional Commits, such as `feat(widget): add anchored pin composer`.
 
 `CONTRIBUTING.md`, automated checks, and a working local development guide are scheduled for the open-source polish phase. Documentation feedback and corrections are welcome now.
 

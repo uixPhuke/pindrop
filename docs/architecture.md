@@ -14,7 +14,7 @@ This document specifies v1 implementation. Product behavior is in [prd.md](prd.m
 │   ├── shared/               # types, constants, Zod request/response schemas
 │   └── widget/               # Vanilla TypeScript, Vite single-file IIFE, Shadow DOM
 ├── docker/                   # Dockerfiles and reverse-proxy example
-├── docs/                     # six planning and engineering documents
+├── docs/                     # product, engineering, build, and project-memory documents
 ├── docker-compose.yml
 ├── .env.example
 ├── pnpm-workspace.yaml
@@ -152,4 +152,5 @@ The actual `.env.example` created in Phase 5 must contain safe example values an
 - [design.md](design.md): UI surfaces and interaction states.
 - [rules.md](rules.md): engineering and verification rules.
 - [task.md](task.md): phased implementation plan.
+- [build-plan.md](build-plan.md): phase handoffs, risks, and release gate.
 - [memory.md](memory.md): decisions and session history.

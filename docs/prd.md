@@ -110,4 +110,5 @@ These are roadmap ideas, not dependencies for v1 acceptance.
 - [design.md](design.md): screens, widget states, and interaction details.
 - [rules.md](rules.md): implementation and verification requirements.
 - [task.md](task.md): ordered implementation tasks and acceptance checks.
+- [build-plan.md](build-plan.md): milestone dependencies and release evidence.
 - [memory.md](memory.md): locked decisions, active phase, and session history.

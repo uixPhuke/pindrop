@@ -70,4 +70,5 @@ The full checklist is run before v1 release; individual tasks run the relevant s
 - [architecture.md](architecture.md): system, schema, API, and security contract.
 - [design.md](design.md): visual and accessibility requirements.
 - [task.md](task.md): milestone checklist.
+- [build-plan.md](build-plan.md): dependencies and release strategy.
 - [memory.md](memory.md): project decisions and changelog.
