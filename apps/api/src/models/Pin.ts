@@ -1,7 +1,7 @@
 import { model, Schema, type InferSchemaType } from 'mongoose';
 
 const anchorSchema = new Schema({
-  selector: { type: String, required: true, maxlength: 512 },
+  selector: { type: String, default: '', maxlength: 512 },
   offsetX: { type: Number, required: true, min: 0, max: 1 },
   offsetY: { type: Number, required: true, min: 0, max: 1 },
   documentX: { type: Number, required: true, min: 0, max: 10_000_000 },
@@ -44,7 +44,8 @@ const pinSchema = new Schema({
 }, { timestamps: true, strict: true });
 
 pinSchema.index({ projectId: 1, pageKey: 1, createdAt: 1, _id: 1 });
-pinSchema.index({ projectId: 1, status: 1, createdAt: -1 });
+pinSchema.index({ projectId: 1, status: 1, createdAt: -1, _id: -1 });
+pinSchema.index({ projectId: 1, createdAt: -1, _id: -1 });
 
 export type Pin = InferSchemaType<typeof pinSchema>;
 export const PinModel = model<Pin>('Pin', pinSchema);

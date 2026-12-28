@@ -86,7 +86,9 @@ export type PinView = z.infer<typeof pinViewSchema>;
 
 export const ownerPinsListQuerySchema = z.strictObject({
   status: pinStatusSchema.optional(),
-  pagePath: z.string().startsWith('/').max(2048).optional(),
+  pagePath: z.string().startsWith('/').max(2048).refine((value) => !/[?#]/.test(value), {
+    message: 'Must be a URL path without query or fragment',
+  }).optional(),
   device: deviceClassSchema.optional(),
   ...paginationQueryFields,
 });
