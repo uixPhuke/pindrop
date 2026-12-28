@@ -36,5 +36,15 @@ export const errorHandler: ErrorRequestHandler = (error: unknown, _request, resp
       requestId: getRequestId(response),
     },
   };
+  if (apiError.status >= 500) {
+    // Do not log request URLs, headers, bodies, or exception messages: review URLs
+    // may contain bearer tokens and error objects may carry submitted secrets.
+    console.error(JSON.stringify({
+      event: 'api_error',
+      requestId: payload.error.requestId,
+      code: apiError.code,
+      status: apiError.status,
+    }));
+  }
   response.status(apiError.status).json(payload);
 };

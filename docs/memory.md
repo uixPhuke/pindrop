@@ -4,11 +4,11 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 
 ## Current Project Status
 
-- **State:** Phase 0 and P1.1–P1.10 are complete. The workspace, Web/API scaffolds, CI, shared Zod schemas, MongoDB models, API middleware, owner authentication, project management, review links, owner pin triage, owner replies, and guest feedback endpoints exist. Widget UI and Docker deployment have not been implemented.
+- **State:** Phases 0 and 1 are complete. The pnpm workspace, CI, shared schemas, owner and guest APIs, MongoDB models, transaction tests, and API security regression suite exist. Dashboard screens, widget UI, and Docker deployment have not been implemented.
 - **Working name:** PinDrop. It is a placeholder and may be renamed consistently before implementation.
 - **MVP target:** Self-hosted staging-site widget and owner dashboard with no-login review links, anchored pins, replies, triage statuses, deep-link jump-back, and bounded technical context.
 - **Documentation present:** Root `README.md` plus `docs/prd.md`, `docs/architecture.md`, `docs/design.md`, `docs/rules.md`, `docs/task.md`, `docs/build-plan.md`, and this file.
-- **Next executable step:** P1.11 API security regression suite in [task.md](task.md).
+- **Next executable step:** P2.1 dashboard theme, shell, and shared components in [task.md](task.md).
 
 ## Locked Architectural Decisions
 
@@ -37,10 +37,11 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 - A pin's stored `pageUrl` is origin + pathname. Query parameters and fragments, especially `pindrop_token`, are excluded. Page matching and list access use this normalized key.
 - A dashboard **Open on site** action issues a fresh 14-day link because token hashes cannot be reversed. The action must disclose that it creates a new bearer capability.
 - The widget's closed Shadow DOM does not make the token private from other scripts running on the staging origin; use trusted staging sites and a no-referrer policy.
-- The shared package has seven schema tests and the API has fourteen integration/unit tests, including the complete guest pin and reply flow. Web and widget test runners still execute zero cases until their planned phases.
+- The shared package has seven schema tests and the API has fifteen integration/unit tests, including the complete guest pin and reply flow and all documented API error codes. Web and widget test runners still execute zero cases until their planned phases.
 - API tests start a disposable local `mongod` single-node replica set when available. GitHub CI starts `mongo:8.0` and supplies `PINDROP_TEST_MONGODB_URI`; the fixture initiates the replica set. A plain standalone MongoDB server cannot verify the planned transactions.
 - Mongoose models use `strict: true`; `strict: 'throw'` interfered with Mongoose 9 transaction rollback bookkeeping for nested documents. Shared/API Zod schemas reject unknown write fields before persistence.
 - API errors use one JSON envelope with a generated request ID. Validation detail text is fixed by issue category, so rejected values and arbitrary unknown field names are not echoed. Rate-limit keys are SHA-256 hashes in bounded process memory; multi-replica deployment still requires a shared limiter.
+- API 5xx operational logs include only `event`, `requestId`, `code`, and `status`; they exclude URLs, headers, request bodies, and exception text. A MongoDB-backed regression suite checks cross-project access, spoofed page origins, plain-text comment storage, registration closure, and every documented error code. HTML-looking comments stay text in JSON; later Web and widget UI must render them as text, never HTML.
 - Root `pnpm typecheck` and `pnpm test` build `@pindrop/shared` first because its package exports point to generated `dist` files. This order matters on clean checkouts; package-only API commands assume Shared has been built.
 - Owner authentication uses Argon2id hashes and 7-day HS256 JWTs in HttpOnly, SameSite=Lax cookies (Secure under production HTTPS). A unique fixed `bootstrapKey` index prevents a second owner during concurrent registration. JWT logout clears the browser cookie; as a stateless session, a copied token remains valid until expiry unless `JWT_SECRET` is rotated.
 - Project list cursors encode the last project’s `createdAt` and `_id` for newest-first ordering. Project views count open pins with a scoped aggregate; token records are never serialized in project responses.
@@ -55,7 +56,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 
 ## Active Phase
 
-**Phase 1 — Shared Schemas and API Core.** Phase 0 and P1.1–P1.10 are complete. Start P1.11 API security regression suite.
+**Phase 2 — Dashboard Web App.** Phases 0 and 1 are complete. Start P2.1 theme, shell, and shared components; the Web and widget test runners still have no UI tests.
 
 ## Session Changelog
 
@@ -76,6 +77,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 | 13 | 2026-12-28 | Reply transactions (P1.8) | Added owner reply route and service with plain-text normalization, owner attribution, and transactional `replyCount` increment. Added reusable pin/first-reply transaction helper for P1.10. Local frozen offline install, typecheck, lint, build, and test passed (7 shared and 12 API tests); MongoDB integration covers first-reply rollback, missing-pin orphan rollback, chronology, concurrent replies, auth/origin/ownership, and archived owner follow-up. [GitHub CI run 52237560349](https://github.com/uixPhuke/pindrop/actions/runs/52237560349) passed on `e03aec6`. | Begin P1.9 guest authorization and CORS. |
 | 14 | 2026-12-28 | Guest authorization and CORS (P1.9) | Added project-key CORS preflight, exact-origin checks, bearer review-token validation, archived-project rejection, and a scoped guest context for future widget endpoints. Local frozen offline install, typecheck, lint, build, and test passed (7 shared and 13 API tests). Integration covers allowed/disallowed preflight, methods/headers, no credentials, missing Origin, invalid/expired/revoked/cross-project tokens, query-token rejection, and owner-cookie fallback rejection. [GitHub CI run 52309924756](https://github.com/uixPhuke/pindrop/actions/runs/52309924756) passed on `6bad643`. | Begin P1.10 guest feedback endpoints. |
 | 15 | 2026-12-28 | Guest feedback endpoints (P1.10) | Added widget bootstrap, page scoped pin list/detail, transactional pin plus first reply creation, transactional guest replies, page-origin enforcement, and read/write rate limits. Local frozen offline install, typecheck, lint, build, and test passed (7 shared and 14 API tests). MongoDB HTTP integration covers URL normalization, pagination, page/project isolation, context bounds, first reply, reply count, auth/CORS, and rate limiting. [GitHub CI run 52312493345](https://github.com/uixPhuke/pindrop/actions/runs/52312493345) passed on `a3c7037`. | Begin P1.11 API security regression suite. |
+| 16 | 2026-12-28 | API security regression (P1.11) | Added a MongoDB HTTP security suite covering cross-owner/project IDs, spoofed page URLs, HTML-looking comment text, missing Origin, registration closure, safe 5xx logging, and all 11 documented API error codes. Server-error logs now contain fixed metadata only. Frozen offline install, typecheck, lint, build, and test passed locally (7 shared and 15 API tests). Phase 1 API exit criteria are met. | Begin P2.1 dashboard shell and design tokens. |
 
 For future entries, record the phase/task IDs, files or API behavior changed, exact commands and results, decisions made, unresolved risks, and the next task. Append rows; do not rewrite past entries to imply work that was not done.
 

@@ -4,7 +4,7 @@
 
 PinDrop is a planned open-source alternative to hosted website review tools such as Markup.io and BugHerd. A developer will add one script tag to a staging site, send a review link, and receive comments pinned to the elements clients are looking at. Owners will triage feedback in a dashboard and jump back to each pin on the live page.
 
-**Project status:** Phase 0 and API tasks P1.1–P1.10 are complete. The pnpm monorepo, placeholder Web page, shared schemas, MongoDB models, owner authentication, project, review-link, owner pin, and owner reply and guest feedback APIs, and CI exist; the widget, Docker stack, and deployable release do not. The working name may change. Start with the [build plan](docs/build-plan.md) and [implementation checklist](docs/task.md) if you want to help build v1; there are no production installation instructions yet.
+**Project status:** Phases 0 and 1 are complete. The pnpm monorepo, placeholder Web page, shared schemas, MongoDB models, owner authentication, project management, review links, owner pin triage, guest feedback APIs, security tests, and CI exist; the widget, Docker stack, and deployable release do not. The working name may change. Start with the [build plan](docs/build-plan.md) and [implementation checklist](docs/task.md) if you want to help build v1; there are no production installation instructions yet.
 
 ## Why PinDrop?
 
@@ -92,7 +92,7 @@ These are implementation requirements, not current security guarantees. The full
 
 ## Contributing
 
-The project is in **Phase 1: shared schemas and API core**. Read the [build plan](docs/build-plan.md), then choose a focused task in [docs/task.md](docs/task.md). Read the relevant product and architecture sections, follow the [engineering rules](docs/rules.md), and update the task checklist and [project memory](docs/memory.md) when a milestone is complete. Use Conventional Commits, such as `feat(widget): add anchored pin composer`.
+The project is in **Phase 2: dashboard Web app**. Read the [build plan](docs/build-plan.md), then choose a focused task in [docs/task.md](docs/task.md). Read the relevant product and architecture sections, follow the [engineering rules](docs/rules.md), and update the task checklist and [project memory](docs/memory.md) when a milestone is complete. Use Conventional Commits, such as `feat(widget): add anchored pin composer`.
 
 `CONTRIBUTING.md`, automated checks, and a working local development guide are scheduled for the open-source polish phase. Documentation feedback and corrections are welcome now.
 
