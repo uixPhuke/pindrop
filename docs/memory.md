@@ -4,11 +4,11 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 
 ## Current Project Status
 
-- **State:** Phase 0 and P1.1–P1.8 are complete. The workspace, Web/API scaffolds, CI, shared Zod schemas, MongoDB models, API middleware, owner authentication, project management, review links, owner pin triage, and owner reply endpoints exist. Guest feedback endpoints, widget UI, and Docker deployment have not been implemented.
+- **State:** Phase 0 and P1.1–P1.9 are complete. The workspace, Web/API scaffolds, CI, shared Zod schemas, MongoDB models, API middleware, owner authentication, project management, review links, owner pin triage, owner replies, and guest authorization/CORS middleware exist. Guest feedback endpoints, widget UI, and Docker deployment have not been implemented.
 - **Working name:** PinDrop. It is a placeholder and may be renamed consistently before implementation.
 - **MVP target:** Self-hosted staging-site widget and owner dashboard with no-login review links, anchored pins, replies, triage statuses, deep-link jump-back, and bounded technical context.
 - **Documentation present:** Root `README.md` plus `docs/prd.md`, `docs/architecture.md`, `docs/design.md`, `docs/rules.md`, `docs/task.md`, `docs/build-plan.md`, and this file.
-- **Next executable step:** P1.9 guest authorization and CORS in [task.md](task.md).
+- **Next executable step:** P1.10 guest feedback endpoints in [task.md](task.md).
 
 ## Locked Architectural Decisions
 
@@ -37,7 +37,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 - A pin's stored `pageUrl` is origin + pathname. Query parameters and fragments, especially `pindrop_token`, are excluded. Page matching and list access use this normalized key.
 - A dashboard **Open on site** action issues a fresh 14-day link because token hashes cannot be reversed. The action must disclose that it creates a new bearer capability.
 - The widget's closed Shadow DOM does not make the token private from other scripts running on the staging origin; use trusted staging sites and a no-referrer policy.
-- The shared package has seven schema tests and the API has twelve integration/unit tests, including project, review-link, owner-pin, and reply transaction coverage. Web and widget test runners still execute zero cases until their planned phases.
+- The shared package has seven schema tests and the API has thirteen integration/unit tests, including guest authorization and CORS coverage. Web and widget test runners still execute zero cases until their planned phases.
 - API tests start a disposable local `mongod` single-node replica set when available. GitHub CI starts `mongo:8.0` and supplies `PINDROP_TEST_MONGODB_URI`; the fixture initiates the replica set. A plain standalone MongoDB server cannot verify the planned transactions.
 - Mongoose models use `strict: true`; `strict: 'throw'` interfered with Mongoose 9 transaction rollback bookkeeping for nested documents. Shared/API Zod schemas reject unknown write fields before persistence.
 - API errors use one JSON envelope with a generated request ID. Validation detail text is fixed by issue category, so rejected values and arbitrary unknown field names are not echoed. Rate-limit keys are SHA-256 hashes in bounded process memory; multi-replica deployment still requires a shared limiter.
@@ -47,13 +47,14 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 - Review-link creation stores only SHA-256 token hashes, returns the 32-byte base64url token once, and enforces the 20-active-link cap atomically per project. Revocation is idempotent; creation prunes token metadata expired or revoked more than 90 days ago. The same per-owner write limiter covers project and review-link mutations.
 - Owner pin lists use newest-first `createdAt`/`_id` cursors, optional status, device, and query-free path-prefix filters, and a first-reply preview aggregate. Detail responses expose the full stored context and chronological replies. Status changes are reversible, and archive does not hide owner history.
 - Pin plus first reply creation and later owner reply plus `replyCount` updates use MongoDB transactions. The first-reply helper expects a validated input and an already authorized project; P1.10 must verify guest token, origin, page, and project before calling it. Owner replies use the `Owner` display label because the v1 user model has no display name; archived projects retain owner discussion access.
+- Widget preflight resolves `?key=pk_...` and only grants exact `allowedDomains` origins, `GET`/`POST`, and `Authorization`/`Content-Type`; it never allows credentials. Actual requests repeat the origin check and require a valid bearer review token. Owner cookies and `pindrop_token` query values cannot authorize the widget API. The guest middleware supplies project and token IDs to P1.10 handlers without returning a raw token or hash.
 - The test replica-set fixture gives each test file a unique database when CI supplies one external MongoDB server, preventing parallel test data collisions.
 - Phase 0 uses Next.js 16.5.3 with webpack for dev/build because Turbopack's CSS worker could not bind a local process port in the development sandbox. Tailwind CSS 4.3.5 uses `postcss.config.mjs` and `app/globals.css` rather than a required Tailwind config file. Revisit bundler choice only with a passing equivalent build.
 - pnpm 11 requires an explicit build-script allowlist; `pnpm-workspace.yaml` allows `esbuild` for the API development tool. No blanket dependency-script approval is configured.
 
 ## Active Phase
 
-**Phase 1 — Shared Schemas and API Core.** Phase 0 and P1.1–P1.8 are complete. Start P1.9 guest authorization and CORS; guest feedback endpoints remain open.
+**Phase 1 — Shared Schemas and API Core.** Phase 0 and P1.1–P1.9 are complete. Start P1.10 guest feedback endpoints.
 
 ## Session Changelog
 
@@ -72,6 +73,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 | 11 | 2026-12-28 | Review-link lifecycle (P1.6) | Added owner-scoped list/create/revoke routes, 32-byte random review tokens hashed with SHA-256 at rest, 1–30 day expiry, atomic 20-active-link cap, 90-day stale metadata pruning, idempotent revocation, and project-site review URL generation. Shared the 120/min owner write limiter across project and link mutations. Frozen offline install, typecheck, lint, build, and test passed locally (7 shared and 10 API tests); HTTP integration covers concurrent cap, expiry, pruning, auth/origin/ownership, and archived-project behavior. [GitHub CI run 52228520950](https://github.com/uixPhuke/pindrop/actions/runs/52228520950) passed on `5084aad`. | Begin P1.7 owner pin queries and status changes. |
 | 12 | 2026-12-28 | Owner pin triage (P1.7) | Added owner-scoped pin list/detail/status routes, newest-first stable cursor pagination, page-path/status/device filters, first-reply previews, full detail context and chronological replies, and reversible status updates. Aligned MongoDB indexes and permitted empty selectors for coordinate fallback. Frozen offline install, typecheck, lint, build, and test passed locally (7 shared and 11 API tests); HTTP integration covers filters, cursor ties, ownership, validation, origin checks, response privacy, and status transitions. [GitHub CI run 52229354940](https://github.com/uixPhuke/pindrop/actions/runs/52229354940) passed on `e56db49`. | Begin P1.8 reply transactions. |
 | 13 | 2026-12-28 | Reply transactions (P1.8) | Added owner reply route and service with plain-text normalization, owner attribution, and transactional `replyCount` increment. Added reusable pin/first-reply transaction helper for P1.10. Local frozen offline install, typecheck, lint, build, and test passed (7 shared and 12 API tests); MongoDB integration covers first-reply rollback, missing-pin orphan rollback, chronology, concurrent replies, auth/origin/ownership, and archived owner follow-up. [GitHub CI run 52237560349](https://github.com/uixPhuke/pindrop/actions/runs/52237560349) passed on `e03aec6`. | Begin P1.9 guest authorization and CORS. |
+| 14 | 2026-12-28 | Guest authorization and CORS (P1.9) | Added project-key CORS preflight, exact-origin checks, bearer review-token validation, archived-project rejection, and a scoped guest context for future widget endpoints. Local frozen offline install, typecheck, lint, build, and test passed (7 shared and 13 API tests). Integration covers allowed/disallowed preflight, methods/headers, no credentials, missing Origin, invalid/expired/revoked/cross-project tokens, query-token rejection, and owner-cookie fallback rejection. | Begin P1.10 guest feedback endpoints. |
 
 For future entries, record the phase/task IDs, files or API behavior changed, exact commands and results, decisions made, unresolved risks, and the next task. Append rows; do not rewrite past entries to imply work that was not done.
 
