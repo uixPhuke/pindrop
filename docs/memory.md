@@ -4,11 +4,11 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 
 ## Current Project Status
 
-- **State:** Phase 0 and P1.1–P1.3 are complete. The workspace, Web/API scaffolds, CI, shared Zod schemas, MongoDB models, and API middleware exist. Tests cover schemas, indexes, readiness, transactions, and HTTP error behavior. Feedback endpoints, widget UI, and Docker deployment have not been implemented.
+- **State:** Phase 0 and P1.1–P1.4 are complete. The workspace, Web/API scaffolds, CI, shared Zod schemas, MongoDB models, API middleware, and first-owner authentication exist. Feedback endpoints, widget UI, and Docker deployment have not been implemented.
 - **Working name:** PinDrop. It is a placeholder and may be renamed consistently before implementation.
 - **MVP target:** Self-hosted staging-site widget and owner dashboard with no-login review links, anchored pins, replies, triage statuses, deep-link jump-back, and bounded technical context.
 - **Documentation present:** Root `README.md` plus `docs/prd.md`, `docs/architecture.md`, `docs/design.md`, `docs/rules.md`, `docs/task.md`, `docs/build-plan.md`, and this file.
-- **Next executable step:** P1.4 bootstrap owner authentication in [task.md](task.md).
+- **Next executable step:** P1.5 project CRUD and ownership checks in [task.md](task.md).
 
 ## Locked Architectural Decisions
 
@@ -42,12 +42,14 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 - Mongoose models use `strict: true`; `strict: 'throw'` interfered with Mongoose 9 transaction rollback bookkeeping for nested documents. Shared/API Zod schemas reject unknown write fields before persistence.
 - API errors use one JSON envelope with a generated request ID. Validation detail text is fixed by issue category, so rejected values and arbitrary unknown field names are not echoed. Rate-limit keys are SHA-256 hashes in bounded process memory; multi-replica deployment still requires a shared limiter.
 - Root `pnpm typecheck` and `pnpm test` build `@pindrop/shared` first because its package exports point to generated `dist` files. This order matters on clean checkouts; package-only API commands assume Shared has been built.
+- Owner authentication uses Argon2id hashes and 7-day HS256 JWTs in HttpOnly, SameSite=Lax cookies (Secure under production HTTPS). A unique fixed `bootstrapKey` index prevents a second owner during concurrent registration. JWT logout clears the browser cookie; as a stateless session, a copied token remains valid until expiry unless `JWT_SECRET` is rotated.
+- The test replica-set fixture gives each test file a unique database when CI supplies one external MongoDB server, preventing parallel test data collisions.
 - Phase 0 uses Next.js 16.5.3 with webpack for dev/build because Turbopack's CSS worker could not bind a local process port in the development sandbox. Tailwind CSS 4.3.5 uses `postcss.config.mjs` and `app/globals.css` rather than a required Tailwind config file. Revisit bundler choice only with a passing equivalent build.
 - pnpm 11 requires an explicit build-script allowlist; `pnpm-workspace.yaml` allows `esbuild` for the API development tool. No blanket dependency-script approval is configured.
 
 ## Active Phase
 
-**Phase 1 — Shared Schemas and API Core.** Phase 0 and P1.1–P1.3 are complete. Start P1.4 owner authentication; feedback endpoints remain open.
+**Phase 1 — Shared Schemas and API Core.** Phase 0 and P1.1–P1.4 are complete. Start P1.5 project CRUD; feedback endpoints remain open.
 
 ## Session Changelog
 
@@ -61,6 +63,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 | 6 | 2026-12-27 | Shared schemas (P1.1) | Added pinned Zod 4.6.7 schemas for auth, projects, review links, pins, replies, pagination, health, and API errors, with inferred types and seven valid/invalid payload tests. `CI=true pnpm install --frozen-lockfile --offline`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm build` passed; the shared runtime export resolved from the API package. | Begin P1.2 MongoDB models and test replica set. |
 | 7 | 2026-12-27 | MongoDB core (P1.2) | Added API environment validation, MongoDB connection/readiness functions, full User/Project/Pin/Reply Mongoose schemas and indexes, and an isolated replica-set test fixture. Added CI MongoDB container for integration tests. `CI=true pnpm install --frozen-lockfile --offline`, `pnpm typecheck`, `pnpm lint`, `pnpm build`, and `pnpm test` passed locally (7 shared and 2 API tests); transaction commit and rollback succeeded. [GitHub CI run 52150831655](https://github.com/uixPhuke/pindrop/actions/runs/52150831655) passed on `31a8d85`, including the MongoDB fixture. | Begin P1.3 middleware. |
 | 8 | 2026-12-28 | API middleware (P1.3) | Added generated request IDs, Helmet and 64 KB JSON parsing, reusable Zod validation, bounded hashed-key rate limiting, typed API errors, centralized error handling, and HTTP tests. Local frozen install, typecheck, lint, build, and test passed (7 shared and 6 API tests). Malformed/oversized JSON, unknown routes, readiness, validation privacy, server failures, rate limits, and `Retry-After` were exercised. Initial clean CI failed because typecheck imported unbuilt Shared declarations; root typecheck/test now build Shared first. [Corrected CI run 52224649516](https://github.com/uixPhuke/pindrop/actions/runs/52224649516) passed. | Begin P1.4 owner authentication. |
+| 9 | 2026-12-28 | Owner authentication (P1.4) | Added first-owner registration with a unique bootstrap marker, Argon2id password hashing, signed 7-day JWT cookies, login/me/logout routes, same-origin mutation checks, and a shared auth attempt limiter. Local frozen install, typecheck, lint, build, and test passed (7 shared and 8 API tests), including concurrent registration, expired/tampered tokens, cookie flags, wrong credentials, origin rejection, and logout. | Verify pushed CI, then begin P1.5 project CRUD. |
 
 For future entries, record the phase/task IDs, files or API behavior changed, exact commands and results, decisions made, unresolved risks, and the next task. Append rows; do not rewrite past entries to imply work that was not done.
 

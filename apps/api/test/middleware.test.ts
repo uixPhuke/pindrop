@@ -4,7 +4,8 @@ import test from 'node:test';
 import express, { type Express } from 'express';
 import { apiErrorResponseSchema } from '@pindrop/shared';
 import { z } from 'zod';
-import { app } from '../src/app.js';
+import { createApp } from '../src/app.js';
+import { readEnv } from '../src/config/env.js';
 import { errorHandler, notFound } from '../src/middleware/errorHandler.js';
 import { createRateLimiter } from '../src/middleware/rateLimit.js';
 import { requestId } from '../src/middleware/requestId.js';
@@ -34,6 +35,7 @@ async function expectError(response: Response, status: number, code: string): Pr
 }
 
 test('API sends request IDs and one error envelope for readiness, unknown routes, malformed JSON, and oversized JSON', async () => {
+  const app = createApp(readEnv({ MONGODB_URI: 'mongodb://127.0.0.1:27017/pindrop_test', JWT_SECRET: 'test-secret-with-at-least-32-characters' }));
   await withServer(app, async (baseUrl) => {
     const live = await fetch(`${baseUrl}/api/v1/health/live`, { headers: { 'X-Request-Id': 'client-supplied' } });
     assert.equal(live.status, 200);

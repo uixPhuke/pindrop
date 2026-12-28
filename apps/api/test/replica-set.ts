@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -56,7 +57,9 @@ export async function startTestReplicaSet(): Promise<TestReplicaSet> {
     ], { stdio: 'ignore' });
   }
 
-  const base = externalUri ?? `mongodb://127.0.0.1:${port}/pindrop_test`;
+  const externalUrl = externalUri ? new URL(externalUri) : null;
+  if (externalUrl) externalUrl.pathname = `/pindrop_test_${randomUUID().replaceAll('-', '')}`;
+  const base = externalUrl?.toString() ?? `mongodb://127.0.0.1:${port}/pindrop_test`;
   const directUri = `${base}${base.includes('?') ? '&' : '?'}directConnection=true`;
   const client: MongoClient = new mongoose.mongo.MongoClient(directUri, { serverSelectionTimeoutMS: 1000 });
 
@@ -72,13 +75,27 @@ export async function startTestReplicaSet(): Promise<TestReplicaSet> {
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
     }
-    await client.db('admin').command({ replSetInitiate: { _id: 'pindropTest', members: [{ _id: 0, host: `127.0.0.1:${port}` }] } });
+    try {
+      await client.db('admin').command({ replSetInitiate: { _id: 'pindropTest', members: [{ _id: 0, host: `127.0.0.1:${port}` }] } });
+    } catch (error) {
+      const alreadyInitialized = error !== null && typeof error === 'object' && 'code' in error && error.code === 23;
+      if (!alreadyInitialized) throw error;
+    }
     await waitForPrimary(client);
     await client.close();
     const uri = `${base}${base.includes('?') ? '&' : '?'}replicaSet=pindropTest&directConnection=true`;
     return {
       uri,
       stop: async () => {
+        if (externalUrl) {
+          const cleanup = new mongoose.mongo.MongoClient(uri, { serverSelectionTimeoutMS: 1000 });
+          try {
+            await cleanup.connect();
+            await cleanup.db().dropDatabase();
+          } finally {
+            await cleanup.close();
+          }
+        }
         if (child && child.exitCode === null) {
           child.kill('SIGTERM');
           await new Promise<void>((resolve) => child?.once('exit', () => resolve()));
