@@ -9,6 +9,7 @@ import { widgetCors } from './middleware/widgetCors.js';
 import { requireGuest } from './middleware/guestAuth.js';
 import { authRoutes } from './routes/auth.js';
 import { projectRoutes } from './routes/projects.js';
+import { widgetRoutes } from './routes/widget.js';
 
 export function createApp(env: ApiEnvironment): Express {
   const app: Express = express();
@@ -32,7 +33,7 @@ export function createApp(env: ApiEnvironment): Express {
 
   app.use('/api/v1/auth', authRoutes(env));
   app.use('/api/v1/projects', projectRoutes(env));
-  app.use('/api/v1/widget', widgetCors, requireGuest);
+  app.use('/api/v1/widget', widgetCors, requireGuest, widgetRoutes());
   app.use(notFound);
   app.use(errorHandler);
   return app;

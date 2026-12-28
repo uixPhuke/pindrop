@@ -36,7 +36,7 @@ async function requireProject(ownerId: string, projectId: string): Promise<void>
   if (!await ProjectModel.exists({ _id: projectId, ownerId })) throw missing();
 }
 
-function decodeCursor(cursor: string): { createdAt: Date; id: Types.ObjectId } {
+export function decodeCursor(cursor: string): { createdAt: Date; id: Types.ObjectId } {
   try {
     if (!/^[A-Za-z0-9_-]+$/.test(cursor)) throw new Error('Invalid cursor');
     const value: unknown = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8'));
@@ -51,13 +51,13 @@ function decodeCursor(cursor: string): { createdAt: Date; id: Types.ObjectId } {
   throw new ApiError(400, 'validation_error', 'Invalid pagination cursor.');
 }
 
-function encodeCursor(pin: HydratedDocument<Pin>): string {
+export function encodeCursor(pin: HydratedDocument<Pin>): string {
   return Buffer.from(JSON.stringify({ createdAt: pin.createdAt.toISOString(), id: pin.id })).toString('base64url');
 }
 
-function pinData(pin: HydratedDocument<Pin>, firstBody: string, full: false): PinSummary;
-function pinData(pin: HydratedDocument<Pin>, firstBody: string, full: true): PinView;
-function pinData(pin: HydratedDocument<Pin>, firstBody: string, full: boolean): PinSummary | PinView {
+export function pinData(pin: HydratedDocument<Pin>, firstBody: string, full: false): PinSummary;
+export function pinData(pin: HydratedDocument<Pin>, firstBody: string, full: true): PinView;
+export function pinData(pin: HydratedDocument<Pin>, firstBody: string, full: boolean): PinSummary | PinView {
   const common = {
     id: pin.id,
     projectId: pin.projectId.toString(),
@@ -109,7 +109,7 @@ export function replyData(reply: HydratedDocument<Reply>): ReplyView {
   });
 }
 
-// The guest route in P1.10 supplies an already validated PinCreateBody and project ID.
+// The guest route supplies an already validated PinCreateBody and authorized project ID.
 // Keeping the first reply in this transaction prevents a visible pin without a thread.
 export async function createPinWithFirstReply(
   projectId: string,
@@ -120,6 +120,9 @@ export async function createPinWithFirstReply(
   const session = await mongoose.startSession();
   try {
     return await session.withTransaction(async () => {
+      if (!await ProjectModel.exists({ _id: projectId, archivedAt: null }).session(session)) {
+        throw new ApiError(404, 'not_found', 'Resource not found.');
+      }
       const [pin] = await PinModel.create([{
         projectId: new Types.ObjectId(projectId),
         pageUrl,

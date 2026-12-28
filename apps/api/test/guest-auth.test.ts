@@ -4,6 +4,7 @@ import test from 'node:test';
 import express from 'express';
 import {
   apiErrorResponseSchema,
+  widgetBootstrapResponseSchema,
 } from '@pindrop/shared';
 import { createApp } from '../src/app.js';
 import { connectDatabase, disconnectDatabase } from '../src/config/db.js';
@@ -111,9 +112,14 @@ test('widget CORS and guest bearer checks are project and origin scoped', async 
     assert.equal(await errorCode(await get(url, 'https://stage.example.com', 'x'.repeat(43))), 'invalid_review_token');
     assert.equal(await errorCode(await get(url, 'https://stage.example.com', otherLink.token)), 'invalid_review_token');
     assert.equal(await errorCode(await get(url, 'https://evil.example.com', link.token)), 'origin_not_allowed');
-    const validButUnimplemented = await get(url, 'https://stage.example.com', link.token);
-    assert.equal(await errorCode(validButUnimplemented), 'not_found');
-    assert.equal(validButUnimplemented.headers.get('access-control-allow-origin'), 'https://stage.example.com');
+    const bootstrap = await get(url, 'https://stage.example.com', link.token);
+    assert.equal(bootstrap.status, 200);
+    assert.deepEqual(widgetBootstrapResponseSchema.parse(await bootstrap.json()), {
+      project: { name: project.name, publicKey: project.publicKey },
+      pageScope: 'origin-path',
+    });
+    assert.equal(bootstrap.headers.get('access-control-allow-origin'), 'https://stage.example.com');
+    assert.ok((await ProjectModel.findById(project.id))?.lastWidgetSeenAt);
     const probeUrl = `http://127.0.0.1:${probeAddress.port}/widget/probe?key=${project.publicKey}`;
     const authenticated = await get(probeUrl, 'https://stage.example.com', link.token);
     assert.equal(authenticated.status, 200);
