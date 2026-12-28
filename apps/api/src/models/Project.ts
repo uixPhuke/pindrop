@@ -21,7 +21,8 @@ const projectSchema = new Schema({
 }, { timestamps: true, strict: true });
 
 projectSchema.index({ publicKey: 1 }, { unique: true });
-projectSchema.index({ ownerId: 1, archivedAt: 1, createdAt: -1 });
+projectSchema.index({ ownerId: 1, archivedAt: 1, createdAt: -1, _id: -1 });
+projectSchema.index({ ownerId: 1, createdAt: -1, _id: -1 });
 
 export type Project = InferSchemaType<typeof projectSchema>;
 export const ProjectModel = model<Project>('Project', projectSchema);

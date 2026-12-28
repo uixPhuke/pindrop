@@ -4,7 +4,7 @@
 
 PinDrop is a planned open-source alternative to hosted website review tools such as Markup.io and BugHerd. A developer will add one script tag to a staging site, send a review link, and receive comments pinned to the elements clients are looking at. Owners will triage feedback in a dashboard and jump back to each pin on the live page.
 
-**Project status:** Phase 0 workspace setup is complete. The pnpm monorepo, a placeholder Web page, an API liveness route, and CI exist; the review product, Docker stack, and deployable release do not. The working name may change. Start with the [build plan](docs/build-plan.md) and [implementation checklist](docs/task.md) if you want to help build v1; there are no production installation instructions yet.
+**Project status:** Phase 0 and API tasks P1.1–P1.5 are complete. The pnpm monorepo, placeholder Web page, shared schemas, MongoDB models, owner authentication, project management API, and CI exist; the widget, Docker stack, and deployable release do not. The working name may change. Start with the [build plan](docs/build-plan.md) and [implementation checklist](docs/task.md) if you want to help build v1; there are no production installation instructions yet.
 
 ## Why PinDrop?
 
@@ -50,7 +50,7 @@ Next.js Web origin ── /api/v1 rewrite ── Express API ── MongoDB
 Next.js dashboard
 ```
 
-The planned pnpm monorepo has `apps/web` (Next.js App Router, TypeScript, Tailwind CSS), `apps/api` (Node.js, Express, TypeScript, MongoDB/Mongoose, Zod, JWT), `packages/widget` (Vanilla TypeScript, Vite single-file IIFE), and `packages/shared` (types and Zod schemas). Docker Compose will run Web, API, and MongoDB. The [architecture specification](docs/architecture.md) defines the data model, endpoints, authorization, and deployment behavior.
+The pnpm monorepo has `apps/web` (Next.js App Router, TypeScript, Tailwind CSS), `apps/api` (Node.js, Express, TypeScript, MongoDB/Mongoose, Zod, JWT), `packages/widget` (Vanilla TypeScript; Vite single-file IIFE build planned), and `packages/shared` (types and Zod schemas). Docker Compose will run Web, API, and MongoDB. The [architecture specification](docs/architecture.md) defines the data model, endpoints, authorization, and deployment behavior.
 
 ## Embed and hosting preview
 

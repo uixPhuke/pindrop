@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
-import type { Request, RequestHandler } from 'express';
+import type { Request, RequestHandler, Response } from 'express';
 import { ApiError } from '../lib/errors.js';
 
 interface RateLimitOptions {
   max: number;
   windowMs: number;
-  key: (request: Request) => string;
+  key: (request: Request, response: Response) => string;
   capacity?: number;
   now?: () => number;
 }
@@ -26,7 +26,7 @@ export function createRateLimiter(options: RateLimitOptions): RequestHandler {
 
   return (request, response, next) => {
     const time = now();
-    const key = createHash('sha256').update(options.key(request)).digest('hex');
+    const key = createHash('sha256').update(options.key(request, response)).digest('hex');
     let bucket = buckets.get(key);
     if (!bucket || bucket.resetsAt <= time) {
       if (!bucket && buckets.size >= capacity) {

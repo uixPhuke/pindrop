@@ -6,6 +6,7 @@ import { ApiError } from './lib/errors.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { requestId } from './middleware/requestId.js';
 import { authRoutes } from './routes/auth.js';
+import { projectRoutes } from './routes/projects.js';
 
 export function createApp(env: ApiEnvironment): Express {
   const app: Express = express();
@@ -28,6 +29,7 @@ export function createApp(env: ApiEnvironment): Express {
   });
 
   app.use('/api/v1/auth', authRoutes(env));
+  app.use('/api/v1/projects', projectRoutes(env));
   app.use(notFound);
   app.use(errorHandler);
   return app;
