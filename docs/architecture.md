@@ -118,7 +118,7 @@ Error format is consistent for all non-2xx responses:
 { "error": { "code": "validation_error", "message": "Check the submitted fields.", "details": [{ "path": "anchor.offsetX", "message": "Must be between 0 and 1" }], "requestId": "req_..." } }
 ```
 
-Use `400 validation_error`, `401 unauthenticated` or `invalid_review_token`, `403 origin_not_allowed` or `forbidden`, `404 not_found`, `409 conflict` or `registration_closed`, `429 rate_limited` (with `Retry-After`), and `503 unavailable`. Avoid revealing whether a project or pin exists to an unauthorized guest; return the same `404 not_found` for invalid project/pin combinations. Never reflect raw input in error messages.
+Use `400 validation_error`, `401 unauthenticated` or `invalid_review_token`, `403 origin_not_allowed` or `forbidden`, `404 not_found`, `409 conflict` or `registration_closed`, `429 rate_limited` (with `Retry-After`), and `503 unavailable`. Malformed JSON returns `400 validation_error`, oversized JSON returns `413 validation_error`, and unexpected server failures return `500 internal_error` with no exception detail. Avoid revealing whether a project or pin exists to an unauthorized guest; return the same `404 not_found` for invalid project/pin combinations. Never reflect raw input in error messages.
 
 ## Security and privacy
 

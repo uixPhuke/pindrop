@@ -4,6 +4,7 @@ import { connectDatabase, disconnectDatabase } from './config/db.js';
 
 const env = readEnv();
 await connectDatabase(env.mongodbUri);
+app.set('trust proxy', env.trustProxy);
 
 const server = app.listen(env.port, () => {
   process.stdout.write(`PinDrop API listening on ${env.port}\n`);

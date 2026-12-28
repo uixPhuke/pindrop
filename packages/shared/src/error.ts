@@ -11,6 +11,7 @@ export const apiErrorCodeSchema = z.enum([
   'registration_closed',
   'rate_limited',
   'unavailable',
+  'internal_error',
 ]);
 export type ApiErrorCode = z.infer<typeof apiErrorCodeSchema>;
 
