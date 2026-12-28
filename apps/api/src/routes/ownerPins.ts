@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   ownerPinsListQuerySchema,
+  ownerReplyBodySchema,
   pinIdParamsSchema,
   pinStatusPatchBodySchema,
   projectIdParamsSchema,
@@ -17,5 +18,7 @@ export function ownerPinRoutes(env: ApiEnvironment): Router {
   router.get('/:pinId', validate(pinIdParamsSchema, 'params'), ownerPinController.get);
   router.patch('/:pinId', requireSameOrigin(env.appOrigin), ownerWriteLimit,
     validate(pinIdParamsSchema, 'params'), validate(pinStatusPatchBodySchema, 'body'), ownerPinController.patch);
+  router.post('/:pinId/replies', requireSameOrigin(env.appOrigin), ownerWriteLimit,
+    validate(pinIdParamsSchema, 'params'), validate(ownerReplyBodySchema, 'body'), ownerPinController.reply);
   return router;
 }

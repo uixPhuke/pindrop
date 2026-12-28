@@ -1,11 +1,13 @@
 import { z } from 'zod';
-import { Types, type HydratedDocument } from 'mongoose';
+import mongoose, { Types, type HydratedDocument } from 'mongoose';
 import {
+  pageUrlSchema,
   pinSummarySchema,
   pinViewSchema,
   replyViewSchema,
   type PinSummary,
   type PinView,
+  type PinCreateBody,
   type ReplyView,
 } from '@pindrop/shared';
 import { ApiError } from '../lib/errors.js';
@@ -97,7 +99,7 @@ function pinData(pin: HydratedDocument<Pin>, firstBody: string, full: boolean): 
   });
 }
 
-function replyData(reply: HydratedDocument<Reply>): ReplyView {
+export function replyData(reply: HydratedDocument<Reply>): ReplyView {
   return replyViewSchema.parse({
     id: reply.id,
     pinId: reply.pinId.toString(),
@@ -105,6 +107,44 @@ function replyData(reply: HydratedDocument<Reply>): ReplyView {
     body: reply.body,
     createdAt: reply.createdAt.toISOString(),
   });
+}
+
+// The guest route in P1.10 supplies an already validated PinCreateBody and project ID.
+// Keeping the first reply in this transaction prevents a visible pin without a thread.
+export async function createPinWithFirstReply(
+  projectId: string,
+  input: PinCreateBody,
+): Promise<{ pin: PinView; firstReply: ReplyView }> {
+  const canonical = new URL(input.pageUrl);
+  const pageUrl = pageUrlSchema.parse(`${canonical.origin}${canonical.pathname}`);
+  const session = await mongoose.startSession();
+  try {
+    return await session.withTransaction(async () => {
+      const [pin] = await PinModel.create([{
+        projectId: new Types.ObjectId(projectId),
+        pageUrl,
+        pageKey: pageUrl,
+        anchor: input.anchor,
+        context: {
+          ...input.context,
+          consoleErrors: input.context.consoleErrors.map((entry) => ({ ...entry, at: new Date(entry.at) })),
+        },
+        createdBy: { kind: 'guest', displayName: input.displayName },
+        replyCount: 1,
+      }], { session });
+      if (!pin) throw new Error('Pin insert did not return a document');
+      const [reply] = await ReplyModel.create([{
+        projectId: pin.projectId,
+        pinId: pin._id,
+        author: { kind: 'guest', displayName: input.displayName },
+        body: input.body,
+      }], { session });
+      if (!reply) throw new Error('Reply insert did not return a document');
+      return { pin: pinData(pin, reply.body, true), firstReply: replyData(reply) };
+    });
+  } finally {
+    await session.endSession();
+  }
 }
 
 function escapeRegex(value: string): string {

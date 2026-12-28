@@ -91,7 +91,7 @@ Base path: `/api/v1`. JSON requests and responses use camelCase. Success uses HT
 | `GET /projects/:projectId/pins` | owner | `?status=&pagePath=&device=&limit=&cursor=` | `200 { items: PinSummary[], nextCursor }`; sorted by `createdAt` then `_id`, newest first. `pagePath` is a query-free path prefix matched across stored page origins. |
 | `GET /projects/:projectId/pins/:pinId` | owner | None | `200 { pin: PinView, replies: ReplyView[] }`. |
 | `PATCH /projects/:projectId/pins/:pinId` | owner | `{ status: 'open' \| 'in_progress' \| 'resolved' }` | `200 { pin: PinView }`. |
-| `POST /projects/:projectId/pins/:pinId/replies` | owner | `{ body }` | `201 { reply: ReplyView }`; author is authenticated owner. |
+| `POST /projects/:projectId/pins/:pinId/replies` | owner | `{ body }` | `201 { reply: ReplyView }`; author is the authenticated owner with display label `Owner`. Owner replies remain available on archived projects. Reply insertion and `replyCount` increment commit in one transaction. |
 | `GET /widget/bootstrap` | guest | `?key=pk_...` | `200 { project: { name, publicKey }, pageScope: 'origin-path' }`; records `lastWidgetSeenAt` on successful call. |
 | `GET /widget/pins` | guest | `?key=pk_...&pageUrl=<encoded canonical URL>&limit=&cursor=` | `200 { items: PinSummary[], nextCursor }`; only the requested allowed page. |
 | `POST /widget/pins` | guest | `?key=pk_...` and `{ pageUrl, anchor, context, displayName, body }` | `201 { pin: PinView, firstReply: ReplyView }`. |
