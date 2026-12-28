@@ -4,27 +4,23 @@ import {
   projectIdParamsSchema,
   projectPatchBodySchema,
   projectsListQuerySchema,
-  userViewSchema,
 } from '@pindrop/shared';
 import type { ApiEnvironment } from '../config/env.js';
 import { projectController } from '../controllers/projectController.js';
 import { requireSameOrigin } from '../middleware/origin.js';
 import { requireOwner } from '../middleware/ownerAuth.js';
-import { createRateLimiter } from '../middleware/rateLimit.js';
+import { ownerWriteLimit } from '../middleware/ownerWriteLimit.js';
 import { validate } from '../middleware/validate.js';
+import { reviewLinkRoutes } from './reviewLinks.js';
 
 export function projectRoutes(env: ApiEnvironment): Router {
   const router = Router();
   router.use(requireOwner(env.jwtSecret));
   const sameOrigin = requireSameOrigin(env.appOrigin);
-  const writeLimit = createRateLimiter({
-    max: 120,
-    windowMs: 60_000,
-    key: (_request, response) => userViewSchema.parse(response.locals.owner).id,
-  });
   router.get('/', validate(projectsListQuerySchema, 'query'), projectController.list);
-  router.post('/', sameOrigin, writeLimit, validate(projectCreateBodySchema, 'body'), projectController.create);
+  router.post('/', sameOrigin, ownerWriteLimit, validate(projectCreateBodySchema, 'body'), projectController.create);
+  router.use('/:projectId/review-links', reviewLinkRoutes(env));
   router.get('/:projectId', validate(projectIdParamsSchema, 'params'), projectController.get);
-  router.patch('/:projectId', sameOrigin, writeLimit, validate(projectIdParamsSchema, 'params'), validate(projectPatchBodySchema, 'body'), projectController.patch);
+  router.patch('/:projectId', sameOrigin, ownerWriteLimit, validate(projectIdParamsSchema, 'params'), validate(projectPatchBodySchema, 'body'), projectController.patch);
   return router;
 }

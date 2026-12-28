@@ -57,6 +57,7 @@ test('project input checks allowed exact origins and requires the site origin', 
     allowedDomains: ['https://staging.example.com'],
   };
   assert.equal(projectCreateBodySchema.safeParse(valid).success, true);
+  assert.equal(projectCreateBodySchema.safeParse({ ...valid, siteUrl: `https://staging.example.com/${'é'.repeat(700)}` }).success, false);
   assert.equal(projectCreateBodySchema.safeParse({ ...valid, allowedDomains: ['https://other.example.com'] }).success, false);
   assert.equal(projectCreateBodySchema.safeParse({ ...valid, allowedDomains: ['https://*.example.com'] }).success, false);
   assert.equal(projectCreateBodySchema.safeParse({ ...valid, allowedDomains: ['https://staging.example.com/path'] }).success, false);
@@ -72,6 +73,11 @@ test('review links have a bounded expiry and only return a raw token on creation
     link: { id, label: 'Client', createdAt: timestamp, expiresAt: timestamp, revokedAt: null },
     token: 'x'.repeat(43),
     reviewUrl: 'https://staging.example.com/pricing?pindrop_token=abc',
+  }).success, true);
+  assert.equal(reviewLinkCreateResponseSchema.safeParse({
+    link: { id, label: 'Client', createdAt: timestamp, expiresAt: timestamp, revokedAt: null },
+    token: 'x'.repeat(43),
+    reviewUrl: `https://staging.example.com/${'p'.repeat(2020)}?pindrop_token=abc`,
   }).success, true);
 });
 

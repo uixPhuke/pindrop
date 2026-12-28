@@ -14,7 +14,18 @@ function parseSiteUrl(value: string): URL | null {
   }
 }
 
-export const siteUrlSchema = z.string().max(2048).refine((value) => parseSiteUrl(value) !== null, {
+export const siteUrlSchema = z.string().max(2048).refine((value) => {
+  const url = parseSiteUrl(value);
+  return url !== null && url.toString().length <= 2048;
+}, {
+  message: 'Must be an HTTPS URL, or HTTP on localhost',
+});
+
+// A review URL adds a bearer token to a valid 2048-character site URL.
+export const reviewUrlSchema = z.string().max(4096).refine((value) => {
+  const url = parseSiteUrl(value);
+  return url !== null && url.toString().length <= 4096;
+}, {
   message: 'Must be an HTTPS URL, or HTTP on localhost',
 });
 
@@ -86,5 +97,5 @@ export const reviewLinksListResponseSchema = z.strictObject({ items: z.array(rev
 export const reviewLinkCreateResponseSchema = z.strictObject({
   link: reviewLinkViewSchema,
   token: z.string().min(40).max(128),
-  reviewUrl: siteUrlSchema,
+  reviewUrl: reviewUrlSchema,
 });

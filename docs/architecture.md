@@ -86,8 +86,8 @@ Base path: `/api/v1`. JSON requests and responses use camelCase. Success uses HT
 | `GET /projects/:projectId` | owner | None | `200 { project: ProjectView }`. |
 | `PATCH /projects/:projectId` | owner | Any nonempty subset of `{ name, siteUrl, allowedDomains, archived: boolean }` | `200 { project: ProjectView }`. `archived` changes `archivedAt`; no physical delete in v1. |
 | `GET /projects/:projectId/review-links` | owner | None | `200 { items: ReviewLinkView[] }`; hashes and raw tokens excluded. |
-| `POST /projects/:projectId/review-links` | owner | `{ label, expiresInDays }` (`1..30`, default 14) | `201 { link: ReviewLinkView, token, reviewUrl }`; raw token is returned only here. |
-| `DELETE /projects/:projectId/review-links/:linkId` | owner | None | `204`; revokes token. |
+| `POST /projects/:projectId/review-links` | owner | `{ label, expiresInDays }` (`1..30`, default 14) | `201 { link: ReviewLinkView, token, reviewUrl }`; raw token is returned only here. Creation rejects archived projects and atomically enforces 20 active links with `409 conflict`. `reviewUrl` is the project `siteUrl` with `pindrop_token` added, retaining unrelated query parameters; its 4096-character response bound allows the token to extend a valid 2048-character site URL. |
+| `DELETE /projects/:projectId/review-links/:linkId` | owner | None | `204`; revokes token. Repeated deletion of an already revoked link also returns `204`; an unknown or unowned link returns `404`. |
 | `GET /projects/:projectId/pins` | owner | `?status=&pagePath=&device=&limit=&cursor=` | `200 { items: PinSummary[], nextCursor }`; sorted newest first. |
 | `GET /projects/:projectId/pins/:pinId` | owner | None | `200 { pin: PinView, replies: ReplyView[] }`. |
 | `PATCH /projects/:projectId/pins/:pinId` | owner | `{ status: 'open' \| 'in_progress' \| 'resolved' }` | `200 { pin: PinView }`. |
