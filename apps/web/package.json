@@ -8,7 +8,7 @@
     "start": "next start --hostname 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "node --test"
+    "test": "node --import tsx --test test/*.test.tsx"
   },
   "dependencies": {
     "@pindrop/shared": "workspace:*",
@@ -18,10 +18,13 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",
+    "@types/jsdom": "21.1.7",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "jsdom": "26.1.0",
     "postcss": "8.5.35",
-    "tailwindcss": "4.3.5"
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.16"
   }
 }

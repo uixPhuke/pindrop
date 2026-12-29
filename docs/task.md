@@ -29,7 +29,7 @@ This is the implementation checklist for the MVP in [prd.md](prd.md). Follow the
 
 ## Phase 2 — Dashboard Web app
 
-- [ ] **P2.1 Build theme, shell, and shared components.** Add `apps/web/app/globals.css`, `components/{AppShell,Button,Field,Dialog,StatusBadge}.tsx`, and theme tokens matching [design.md](design.md). Verify light/dark contrast, responsive navigation, skip link, keyboard focus, and no inaccessible icon-only controls.
+- [x] **P2.1 Build theme, shell, and shared components.** Add `apps/web/app/globals.css`, `components/{AppShell,Button,Field,Dialog,StatusBadge}.tsx`, and theme tokens matching [design.md](design.md). Verify light/dark contrast, responsive navigation, skip link, keyboard focus, and no inaccessible icon-only controls.
 - [ ] **P2.2 Build auth screens and session handling.** Add `app/register/page.tsx`, `app/login/page.tsx`, `lib/api.ts`, and protected dashboard layout. Wire `/auth/register`, `/auth/login`, `/auth/me`, and `/auth/logout`; verify first-run flow, closed registration state, invalid credentials, session expiry, and safe return URL.
 - [ ] **P2.3 Build projects list and form.** Add `app/projects/page.tsx`, `app/projects/new/page.tsx`, and `components/ProjectForm.tsx`; wire `GET/POST /projects`. Verify name/site/allowed-origin errors, empty state, open-pin counts, pagination, and mobile layout.
 - [ ] **P2.4 Build project setup detail.** Add `app/projects/[projectId]/page.tsx`, `components/EmbedSnippetDialog.tsx`, and project editing controls; wire `GET/PATCH /projects/:projectId`. Verify script URL/key copy, CSP guidance, connected state from `lastWidgetSeenAt`, archive/unarchive, and origin editing.

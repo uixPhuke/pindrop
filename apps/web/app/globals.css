@@ -1,10 +1,93 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light dark;
-  font-family: ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light;
+  --pd-surface: #ffffff; --pd-canvas: #f7f8fa; --pd-text: #111827;
+  --pd-muted: #4b5563; --pd-border: #d1d5db; --pd-accent: #2563eb;
+  --pd-accent-ink: #ffffff; --pd-open: #b45309; --pd-open-bg: #fef3c7;
+  --pd-progress: #1d4ed8; --pd-progress-bg: #dbeafe;
+  --pd-resolved: #15803d; --pd-resolved-bg: #dcfce7;
+  --pd-danger: #b91c1c; --pd-danger-ink: #ffffff;
 }
 
-body {
-  margin: 0;
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --pd-surface: #111827; --pd-canvas: #0b1220; --pd-text: #f9fafb;
+    --pd-muted: #cbd5e1; --pd-border: #475569; --pd-accent: #60a5fa;
+    --pd-accent-ink: #0b1220; --pd-open: #fbbf24; --pd-open-bg: #3a2b13;
+    --pd-progress: #93c5fd; --pd-progress-bg: #172b4d;
+    --pd-resolved: #86efac; --pd-resolved-bg: #123b2a;
+    --pd-danger: #fca5a5; --pd-danger-ink: #0b1220;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --pd-surface: #111827; --pd-canvas: #0b1220; --pd-text: #f9fafb;
+  --pd-muted: #cbd5e1; --pd-border: #475569; --pd-accent: #60a5fa;
+  --pd-accent-ink: #0b1220; --pd-open: #fbbf24; --pd-open-bg: #3a2b13;
+  --pd-progress: #93c5fd; --pd-progress-bg: #172b4d;
+  --pd-resolved: #86efac; --pd-resolved-bg: #123b2a;
+  --pd-danger: #fca5a5; --pd-danger-ink: #0b1220;
+}
+
+@theme inline {
+  --color-surface: var(--pd-surface); --color-canvas: var(--pd-canvas);
+  --color-ink: var(--pd-text); --color-muted: var(--pd-muted);
+  --color-line: var(--pd-border); --color-accent: var(--pd-accent);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { min-width: 320px; }
+body { margin: 0; background: var(--pd-canvas); color: var(--pd-text); font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+button, input, select, textarea { font: inherit; }
+:focus-visible { outline: 2px solid var(--pd-accent); outline-offset: 3px; }
+
+.skip-link { position: fixed; z-index: 100; top: 12px; left: 12px; transform: translateY(-160%); border-radius: 8px; background: var(--pd-accent); color: var(--pd-accent-ink); padding: 10px 14px; font-weight: 600; }
+.skip-link:focus { transform: translateY(0); }
+.app-frame { min-height: 100vh; }
+.desktop-sidebar { position: fixed; inset: 0 auto 0 0; display: flex; width: 240px; flex-direction: column; gap: 24px; border-right: 1px solid var(--pd-border); background: var(--pd-surface); padding: 28px 20px; }
+.mobile-header { display: none; }
+.shell-main { min-width: 0; margin-left: 240px; padding: 40px clamp(24px, 4vw, 64px) 64px; }
+.shell-content { width: 100%; max-width: 1440px; margin-inline: auto; }
+.brand-mark { display: inline-grid; width: 32px; height: 32px; place-items: center; border-radius: 9px; background: var(--pd-accent); color: var(--pd-accent-ink); font-size: 18px; font-weight: 800; line-height: 1; }
+.nav-link { display: flex; min-height: 44px; align-items: center; gap: 10px; border-radius: 8px; padding: 8px 12px; color: var(--pd-muted); font-weight: 600; text-decoration: none; }
+.nav-link:hover, .nav-link[aria-current="page"] { background: var(--pd-progress-bg); color: var(--pd-text); }
+.theme-select { min-height: 40px; border: 1px solid var(--pd-border); border-radius: 8px; background: var(--pd-surface); color: var(--pd-text); padding: 8px 10px; }
+
+.pd-button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 8px; padding: 8px 14px; font-weight: 650; line-height: 1.25; cursor: pointer; transition: background-color 120ms ease, border-color 120ms ease; }
+.pd-button:disabled { cursor: not-allowed; opacity: .55; }
+.pd-button-primary { background: var(--pd-accent); color: var(--pd-accent-ink); }
+.pd-button-secondary { border-color: var(--pd-border); background: var(--pd-surface); color: var(--pd-text); }
+.pd-button-ghost { background: transparent; color: var(--pd-text); }
+.pd-button-danger { background: var(--pd-danger); color: var(--pd-danger-ink); }
+.pd-button:not(:disabled):hover { filter: brightness(.94); }
+
+.pd-field { display: grid; gap: 6px; }
+.pd-field-label { font-size: 14px; font-weight: 650; }
+.pd-field-required { color: var(--pd-danger); }
+.pd-field-control { width: 100%; min-height: 40px; border: 1px solid var(--pd-border); border-radius: 8px; background: var(--pd-surface); color: var(--pd-text); padding: 9px 12px; }
+.pd-field-control[aria-invalid="true"] { border-color: var(--pd-danger); }
+.pd-field-hint { color: var(--pd-muted); font-size: 13px; }
+.pd-field-error { color: var(--pd-danger); font-size: 13px; }
+.pd-status { display: inline-flex; align-items: center; gap: 7px; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.pd-status::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
+.pd-status-open { background: var(--pd-open-bg); color: var(--pd-open); }
+.pd-status-in-progress { background: var(--pd-progress-bg); color: var(--pd-progress); }
+.pd-status-resolved { background: var(--pd-resolved-bg); color: var(--pd-resolved); }
+
+.pd-dialog-backdrop { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; overflow-y: auto; background: rgb(11 18 32 / 64%); padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); }
+.pd-dialog { width: min(100%, 560px); max-height: calc(100dvh - 32px); overflow-y: auto; border: 1px solid var(--pd-border); border-radius: 12px; background: var(--pd-surface); color: var(--pd-text); box-shadow: 0 16px 48px rgb(0 0 0 / 20%); padding: 24px; }
+
+@media (max-width: 767px) {
+  .desktop-sidebar { display: none; }
+  .mobile-header { position: sticky; z-index: 30; top: 0; display: grid; gap: 12px; border-bottom: 1px solid var(--pd-border); background: var(--pd-surface); padding: 12px 16px; }
+  .shell-main { margin-left: 0; padding: 28px 16px 48px; }
+  .pd-dialog { padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0ms !important; animation-duration: 0ms !important; }
 }

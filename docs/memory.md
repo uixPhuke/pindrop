@@ -4,11 +4,11 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 
 ## Current Project Status
 
-- **State:** Phases 0 and 1 are complete. The pnpm workspace, CI, shared schemas, owner and guest APIs, MongoDB models, transaction tests, and API security regression suite exist. Dashboard screens, widget UI, and Docker deployment have not been implemented.
+- **State:** Phases 0 and 1 are complete. The pnpm workspace, CI, shared schemas, owner and guest APIs, MongoDB models, transaction tests, and API security regression suite exist. Phase 2 has a responsive dashboard shell, theme tokens, and shared controls; authentication screens, project screens, widget UI, and Docker deployment have not been implemented.
 - **Working name:** PinDrop. It is a placeholder and may be renamed consistently before implementation.
 - **MVP target:** Self-hosted staging-site widget and owner dashboard with no-login review links, anchored pins, replies, triage statuses, deep-link jump-back, and bounded technical context.
 - **Documentation present:** Root `README.md` plus `docs/prd.md`, `docs/architecture.md`, `docs/design.md`, `docs/rules.md`, `docs/task.md`, `docs/build-plan.md`, and this file.
-- **Next executable step:** P2.1 dashboard theme, shell, and shared components in [task.md](task.md).
+- **Next executable step:** P2.2 dashboard authentication screens and session handling in [task.md](task.md).
 
 ## Locked Architectural Decisions
 
@@ -37,7 +37,8 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 - A pin's stored `pageUrl` is origin + pathname. Query parameters and fragments, especially `pindrop_token`, are excluded. Page matching and list access use this normalized key.
 - A dashboard **Open on site** action issues a fresh 14-day link because token hashes cannot be reversed. The action must disclose that it creates a new bearer capability.
 - The widget's closed Shadow DOM does not make the token private from other scripts running on the staging origin; use trusted staging sites and a no-referrer policy.
-- The shared package has seven schema tests and the API has fifteen integration/unit tests, including the complete guest pin and reply flow and all documented API error codes. Web and widget test runners still execute zero cases until their planned phases.
+- The shared package has seven schema tests, the API has fifteen integration/unit tests, and Web has two component tests. The widget test runner still executes zero cases until its planned phase. Web tests use jsdom and React `act`; Next Link schedules idle updates, so flush those before the test ends.
+- The Web dashboard shell uses CSS custom properties for light/dark tokens and a persisted `pindrop-theme` choice. The `(dashboard)` route group currently wraps only the placeholder root page; P2.2 will add the owner session guard while keeping login/register outside it. Its shared Dialog traps/restores focus, and Field associates validation text with controls.
 - API tests start a disposable local `mongod` single-node replica set when available. GitHub CI starts `mongo:8.0` and supplies `PINDROP_TEST_MONGODB_URI`; the fixture initiates the replica set. A plain standalone MongoDB server cannot verify the planned transactions.
 - Mongoose models use `strict: true`; `strict: 'throw'` interfered with Mongoose 9 transaction rollback bookkeeping for nested documents. Shared/API Zod schemas reject unknown write fields before persistence.
 - API errors use one JSON envelope with a generated request ID. Validation detail text is fixed by issue category, so rejected values and arbitrary unknown field names are not echoed. Rate-limit keys are SHA-256 hashes in bounded process memory; multi-replica deployment still requires a shared limiter.
@@ -56,7 +57,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 
 ## Active Phase
 
-**Phase 2 — Dashboard Web App.** Phases 0 and 1 are complete. Start P2.1 theme, shell, and shared components; the Web and widget test runners still have no UI tests.
+**Phase 2 — Dashboard Web App.** Phases 0 and 1 plus P2.1 are complete. Next is P2.2 authentication screens and session handling; the widget test runner still has no UI tests.
 
 ## Session Changelog
 
@@ -78,6 +79,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 | 14 | 2026-12-28 | Guest authorization and CORS (P1.9) | Added project-key CORS preflight, exact-origin checks, bearer review-token validation, archived-project rejection, and a scoped guest context for future widget endpoints. Local frozen offline install, typecheck, lint, build, and test passed (7 shared and 13 API tests). Integration covers allowed/disallowed preflight, methods/headers, no credentials, missing Origin, invalid/expired/revoked/cross-project tokens, query-token rejection, and owner-cookie fallback rejection. [GitHub CI run 52309924756](https://github.com/uixPhuke/pindrop/actions/runs/52309924756) passed on `6bad643`. | Begin P1.10 guest feedback endpoints. |
 | 15 | 2026-12-28 | Guest feedback endpoints (P1.10) | Added widget bootstrap, page scoped pin list/detail, transactional pin plus first reply creation, transactional guest replies, page-origin enforcement, and read/write rate limits. Local frozen offline install, typecheck, lint, build, and test passed (7 shared and 14 API tests). MongoDB HTTP integration covers URL normalization, pagination, page/project isolation, context bounds, first reply, reply count, auth/CORS, and rate limiting. [GitHub CI run 52312493345](https://github.com/uixPhuke/pindrop/actions/runs/52312493345) passed on `a3c7037`. | Begin P1.11 API security regression suite. |
 | 16 | 2026-12-28 | API security regression (P1.11) | Added a MongoDB HTTP security suite covering cross-owner/project IDs, spoofed page URLs, HTML-looking comment text, missing Origin, registration closure, safe 5xx logging, and all 11 documented API error codes. Server-error logs now contain fixed metadata only. Frozen offline install, typecheck, lint, build, and test passed locally (7 shared and 15 API tests). Phase 1 API exit criteria are met. [GitHub CI run 52315560439](https://github.com/uixPhuke/pindrop/actions/runs/52315560439) passed on `2a7167a`. | Begin P2.1 dashboard shell and design tokens. |
+| 17 | 2026-12-28 | Dashboard shell and controls (P2.1) | Added light/dark tokens, persisted theme choice, 240 px desktop sidebar and 320 px mobile header, skip link, Button, Field, StatusBadge, and focus-trapped Dialog. Moved the placeholder root page under the `(dashboard)` layout. Frozen lockfile install, typecheck, lint, build, and full test suite passed locally (7 shared, 15 API, 2 Web tests); the offline install first found an uncached existing `argon2` tarball, then the frozen install restored it. Browser smoke checked desktop light/dark, 320 px layout, and keyboard skip-link focus. | Begin P2.2 owner auth screens and session handling. |
 
 For future entries, record the phase/task IDs, files or API behavior changed, exact commands and results, decisions made, unresolved risks, and the next task. Append rows; do not rewrite past entries to imply work that was not done.
 
