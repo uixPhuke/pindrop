@@ -52,7 +52,7 @@ export function setOwnerCookie(response: Response, token: string, production: bo
     httpOnly: true,
     secure: production,
     sameSite: 'lax',
-    path: '/api/v1',
+    path: '/',
     maxAge: sessionSeconds * 1000,
   });
 }
@@ -62,6 +62,6 @@ export function clearOwnerCookie(response: Response, production: boolean): void 
     httpOnly: true,
     secure: production,
     sameSite: 'lax',
-    path: '/api/v1',
+    path: '/',
   });
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import test from 'node:test';
 import { SignJWT } from 'jose';
-import { authResponseSchema, apiErrorResponseSchema } from '@pindrop/shared';
+import { authResponseSchema, apiErrorResponseSchema, registrationStatusResponseSchema } from '@pindrop/shared';
 import { createApp } from '../src/app.js';
 import { connectDatabase, disconnectDatabase } from '../src/config/db.js';
 import { readEnv } from '../src/config/env.js';
@@ -47,6 +47,10 @@ test('only one owner registers; login, session, origin checks, and logout follow
     if (!address || typeof address === 'string') throw new Error('No test server address');
     const base = `http://127.0.0.1:${address.port}/api/v1/auth`;
 
+    const beforeRegistration = await fetch(`${base}/registration-status`);
+    assert.equal(beforeRegistration.status, 200);
+    assert.equal(registrationStatusResponseSchema.parse(await beforeRegistration.json()).registrationOpen, true);
+
     const noOrigin = await fetch(`${base}/register`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email: 'owner@example.com', password: 'long secret password' }),
@@ -60,6 +64,8 @@ test('only one owner registers; login, session, origin checks, and logout follow
     ]);
     assert.deepEqual(registrations.map((response) => response.status).sort(), [201, 409]);
     assert.equal(await UserModel.countDocuments(), 1);
+    const afterRegistration = await fetch(`${base}/registration-status`);
+    assert.equal(registrationStatusResponseSchema.parse(await afterRegistration.json()).registrationOpen, false);
     const winner = registrations.find((response) => response.status === 201);
     const loser = registrations.find((response) => response.status === 409);
     assert.ok(winner && loser);
@@ -79,7 +85,7 @@ test('only one owner registers; login, session, origin checks, and logout follow
     assert.match(setCookie, /HttpOnly/i);
     assert.match(setCookie, /Secure/i);
     assert.match(setCookie, /SameSite=Lax/i);
-    assert.match(setCookie, /Path=\/api\/v1/i);
+    assert.match(setCookie, /Path=\//i);
     const cookie = setCookie.split(';')[0];
     assert.ok(cookie);
 
@@ -117,6 +123,7 @@ test('only one owner registers; login, session, origin checks, and logout follow
     assert.equal(logout.status, 204);
     assert.equal(await logout.text(), '');
     assert.match(logout.headers.get('set-cookie') ?? '', /pindrop_session=;/);
+    assert.match(logout.headers.get('set-cookie') ?? '', /Path=\//i);
 
     assert.equal(await errorCode(await fetch(`${base}/register`, jsonRequest('POST', { email: 'third@example.com', password: 'long secret password' }))), 'registration_closed');
   } finally {

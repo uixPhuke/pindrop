@@ -22,5 +22,6 @@ export function authRoutes(env: ApiEnvironment): Router {
   router.post('/login', sameOrigin, authLimit, validate(loginBodySchema, 'body'), controller.login);
   router.post('/logout', sameOrigin, requireOwner(env.jwtSecret), validate(z.union([logoutBodySchema, z.undefined()]), 'body'), controller.logout);
   router.get('/me', requireOwner(env.jwtSecret), controller.me);
+  router.get('/registration-status', controller.registrationStatus);
   return router;
 }

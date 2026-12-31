@@ -3,12 +3,14 @@ import { loginBodySchema, registerBodySchema, userViewSchema } from '@pindrop/sh
 import type { ApiEnvironment } from '../config/env.js';
 import { clearOwnerCookie, setOwnerCookie, signOwnerSession } from '../lib/session.js';
 import { loginOwner, registerOwner } from '../services/authService.js';
+import { UserModel } from '../models/User.js';
 
 interface AuthController {
   register: RequestHandler;
   login: RequestHandler;
   logout: RequestHandler;
   me: RequestHandler;
+  registrationStatus: RequestHandler;
 }
 
 export function authController(env: ApiEnvironment): AuthController {
@@ -35,5 +37,9 @@ export function authController(env: ApiEnvironment): AuthController {
     response.json({ user: userViewSchema.parse(response.locals.owner) });
   };
 
-  return { register, login, logout, me };
+  const registrationStatus: RequestHandler = async (_request, response) => {
+    response.json({ registrationOpen: !(await UserModel.exists({ bootstrapKey: 'owner' })) });
+  };
+
+  return { register, login, logout, me, registrationStatus };
 }

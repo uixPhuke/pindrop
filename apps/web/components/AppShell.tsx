@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { OwnerMenu } from './OwnerMenu';
 
 type ThemeChoice = 'system' | 'light' | 'dark';
 const storageKey = 'pindrop-theme';
@@ -29,7 +30,7 @@ function ThemeSelect({ id, value, onChange }: { id: string; value: ThemeChoice; 
   );
 }
 
-export function AppShell({ children, projectName }: { children: ReactNode; projectName?: string }) {
+export function AppShell({ children, projectName, ownerEmail }: { children: ReactNode; projectName?: string; ownerEmail?: string }) {
   const [theme, setTheme] = useState<ThemeChoice>('system');
   useEffect(() => {
     const stored = savedTheme();
@@ -61,7 +62,7 @@ export function AppShell({ children, projectName }: { children: ReactNode; proje
         <nav aria-label="Primary navigation" className="flex-1">{projectsLink}</nav>
         <div className="grid gap-4 border-t border-line pt-5">
           <ThemeSelect id="theme-desktop" value={theme} onChange={changeTheme} />
-          <span className="text-sm text-muted">Owner workspace</span>
+          {ownerEmail ? <OwnerMenu email={ownerEmail} /> : <span className="text-sm text-muted">Owner workspace</span>}
         </div>
       </aside>
       <header className="mobile-header">
@@ -70,6 +71,7 @@ export function AppShell({ children, projectName }: { children: ReactNode; proje
           <ThemeSelect id="theme-mobile" value={theme} onChange={changeTheme} />
         </div>
         <nav aria-label="Primary navigation">{projectsLink}</nav>
+        {ownerEmail && <OwnerMenu email={ownerEmail} />}
       </header>
       <main id="main-content" className="shell-main" tabIndex={-1}>
         <div className="shell-content">{children}</div>

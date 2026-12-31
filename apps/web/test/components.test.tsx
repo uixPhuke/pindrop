@@ -7,6 +7,7 @@ import { AppShell } from '../components/AppShell';
 import { Button } from '../components/Button';
 import { Dialog } from '../components/Dialog';
 import { Field } from '../components/Field';
+import { safeReturnTo } from '../lib/returnTo';
 
 const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: 'https://feedback.example.com/' });
 for (const name of ['window', 'self', 'document', 'HTMLElement', 'Node', 'Event', 'KeyboardEvent', 'MouseEvent'] as const) {
@@ -79,4 +80,9 @@ test('theme choice persists and the shell provides a skip link and named navigat
   await act(async () => { root.render(<AppShell><h1>Projects</h1></AppShell>); });
   assert.equal(dom.window.document.querySelector<HTMLSelectElement>('#theme-desktop')?.value, 'dark');
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 50)); });
+});
+
+test('return paths stay within dashboard routes', () => {
+  assert.equal(safeReturnTo('/projects/abc?status=open'), '/projects/abc?status=open');
+  for (const candidate of ['https://evil.example', '//evil.example', '/\\evil.example', '/login', '/projects-evil']) assert.equal(safeReturnTo(candidate), '/');
 });

@@ -1,0 +1,37 @@
+import { apiErrorResponseSchema, authResponseSchema, loginBodySchema, registerBodySchema, registrationStatusResponseSchema, type ApiErrorCode, type LoginBody, type RegisterBody } from '@pindrop/shared';
+
+export class ApiRequestError extends Error {
+  constructor(public readonly code: ApiErrorCode | 'network_error', message: string, public readonly status: number) { super(message); }
+}
+
+async function request(path: string, init: RequestInit = {}): Promise<unknown> {
+  let response: Response;
+  try {
+    response = await fetch(`/api/v1${path}`, { ...init, credentials: 'same-origin', cache: 'no-store' });
+  } catch { throw new ApiRequestError('network_error', 'Could not reach PinDrop. Try again.', 0); }
+  if (response.status === 204) return undefined;
+  let payload: unknown;
+  try { payload = await response.json(); } catch { throw new ApiRequestError('network_error', 'PinDrop returned an unreadable response.', response.status); }
+  if (!response.ok) {
+    const parsed = apiErrorResponseSchema.safeParse(payload);
+    if (parsed.success) throw new ApiRequestError(parsed.data.error.code, parsed.data.error.message, response.status);
+    throw new ApiRequestError('network_error', 'PinDrop could not complete the request.', response.status);
+  }
+  return payload;
+}
+
+function post(path: string, body: unknown): Promise<unknown> {
+  return request(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+}
+
+export async function register(input: RegisterBody) {
+  return authResponseSchema.parse(await post('/auth/register', registerBodySchema.parse(input)));
+}
+
+export async function login(input: LoginBody) {
+  return authResponseSchema.parse(await post('/auth/login', loginBodySchema.parse(input)));
+}
+
+export async function me() { return authResponseSchema.parse(await request('/auth/me')); }
+export async function registrationStatus() { return registrationStatusResponseSchema.parse(await request('/auth/registration-status')); }
+export async function logout() { await post('/auth/logout', {}); }

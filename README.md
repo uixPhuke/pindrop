@@ -4,7 +4,7 @@
 
 PinDrop is a planned open-source alternative to hosted website review tools such as Markup.io and BugHerd. A developer will add one script tag to a staging site, send a review link, and receive comments pinned to the elements clients are looking at. Owners will triage feedback in a dashboard and jump back to each pin on the live page.
 
-**Project status:** Phases 0 and 1 and the first dashboard UI milestone are complete. The pnpm monorepo, responsive Web shell and shared controls, shared schemas, MongoDB models, owner authentication API, project management API, review links, owner pin triage, guest feedback APIs, security tests, and CI exist; dashboard workflows, the widget, Docker stack, and deployable release do not. The working name may change. Start with the [build plan](docs/build-plan.md) and [implementation checklist](docs/task.md) if you want to help build v1; there are no production installation instructions yet.
+**Project status:** Phases 0 and 1 and the first two dashboard milestones are complete. The pnpm monorepo, responsive Web shell, owner registration and login screens, session-guarded dashboard, shared schemas, MongoDB models, project management API, review links, owner pin triage, guest feedback APIs, security tests, and CI exist; project and feedback dashboard screens, the widget, Docker stack, and deployable release do not. The working name may change. Start with the [build plan](docs/build-plan.md) and [implementation checklist](docs/task.md) if you want to help build v1; there are no production installation instructions yet.
 
 ## Why PinDrop?
 

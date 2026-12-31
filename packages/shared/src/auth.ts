@@ -28,3 +28,5 @@ export type UserView = z.infer<typeof userViewSchema>;
 
 export const authResponseSchema = z.strictObject({ user: userViewSchema });
 export const meResponseSchema = authResponseSchema;
+
+export const registrationStatusResponseSchema = z.strictObject({ registrationOpen: z.boolean() });
