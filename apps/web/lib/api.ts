@@ -1,4 +1,4 @@
-import { apiErrorResponseSchema, authResponseSchema, loginBodySchema, registerBodySchema, registrationStatusResponseSchema, type ApiErrorCode, type LoginBody, type RegisterBody } from '@pindrop/shared';
+import { apiErrorResponseSchema, authResponseSchema, loginBodySchema, registerBodySchema, registrationStatusResponseSchema, projectCreateBodySchema, projectResponseSchema, projectsListResponseSchema, type ApiErrorCode, type LoginBody, type ProjectCreateBody, type RegisterBody } from '@pindrop/shared';
 
 export class ApiRequestError extends Error {
   constructor(public readonly code: ApiErrorCode | 'network_error', message: string, public readonly status: number) { super(message); }
@@ -35,3 +35,13 @@ export async function login(input: LoginBody) {
 export async function me() { return authResponseSchema.parse(await request('/auth/me')); }
 export async function registrationStatus() { return registrationStatusResponseSchema.parse(await request('/auth/registration-status')); }
 export async function logout() { await post('/auth/logout', {}); }
+
+export async function listProjects(input: { includeArchived: boolean; cursor?: string; signal?: AbortSignal }) {
+  const query = new URLSearchParams({ limit: '12', includeArchived: String(input.includeArchived) });
+  if (input.cursor) query.set('cursor', input.cursor);
+  return projectsListResponseSchema.parse(await request(`/projects?${query}`, input.signal ? { signal: input.signal } : {}));
+}
+
+export async function createProject(input: ProjectCreateBody) {
+  return projectResponseSchema.parse(await post('/projects', projectCreateBodySchema.parse(input)));
+}

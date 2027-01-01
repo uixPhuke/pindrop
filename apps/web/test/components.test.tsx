@@ -8,6 +8,7 @@ import { Button } from '../components/Button';
 import { Dialog } from '../components/Dialog';
 import { Field } from '../components/Field';
 import { safeReturnTo } from '../lib/returnTo';
+import { exactOrigin, projectInput, siteOrigin } from '../lib/projectForm';
 
 const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: 'https://feedback.example.com/' });
 for (const name of ['window', 'self', 'document', 'HTMLElement', 'Node', 'Event', 'KeyboardEvent', 'MouseEvent'] as const) {
@@ -85,4 +86,13 @@ test('theme choice persists and the shell provides a skip link and named navigat
 test('return paths stay within dashboard routes', () => {
   assert.equal(safeReturnTo('/projects/abc?status=open'), '/projects/abc?status=open');
   for (const candidate of ['https://evil.example', '//evil.example', '/\\evil.example', '/login', '/projects-evil']) assert.equal(safeReturnTo(candidate), '/');
+});
+
+test('project form input keeps the site origin and rejects invalid extras', () => {
+  assert.equal(siteOrigin('https://staging.example.com/path'), 'https://staging.example.com');
+  assert.equal(siteOrigin('http://staging.example.com'), null);
+  assert.equal(exactOrigin('https://preview.example.com:8443/'), 'https://preview.example.com:8443');
+  assert.equal(exactOrigin('https://preview.example.com/path'), null);
+  assert.equal(projectInput('Site', 'https://staging.example.com/path', ['https://preview.example.com']).data?.allowedDomains.join(','), 'https://staging.example.com,https://preview.example.com');
+  assert.equal(projectInput(' ', 'https://staging.example.com', []).success, false);
 });

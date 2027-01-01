@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { OwnerMenu } from './OwnerMenu';
 
 type ThemeChoice = 'system' | 'light' | 'dark';
@@ -31,6 +32,7 @@ function ThemeSelect({ id, value, onChange }: { id: string; value: ThemeChoice; 
 }
 
 export function AppShell({ children, projectName, ownerEmail }: { children: ReactNode; projectName?: string; ownerEmail?: string }) {
+  const pathname = usePathname();
   const [theme, setTheme] = useState<ThemeChoice>('system');
   useEffect(() => {
     const stored = savedTheme();
@@ -51,7 +53,7 @@ export function AppShell({ children, projectName, ownerEmail }: { children: Reac
       <span className="text-lg font-bold tracking-tight">PinDrop</span>
     </div>
   );
-  const projectsLink = <Link className="nav-link" href="/" aria-current="page">Projects</Link>;
+  const projectsLink = <Link className="nav-link" href="/projects" aria-current={pathname === '/projects' ? 'page' : undefined}>Projects</Link>;
 
   return (
     <div className="app-frame">

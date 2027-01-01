@@ -4,11 +4,11 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 
 ## Current Project Status
 
-- **State:** Phases 0 and 1 are complete. The pnpm workspace, CI, shared schemas, owner and guest APIs, MongoDB models, transaction tests, and API security regression suite exist. Phase 2 has a responsive dashboard shell, theme tokens, shared controls, owner authentication screens, and a server-verified session guard. Project screens, widget UI, and Docker deployment have not been implemented.
+- **State:** Phases 0 and 1 are complete. The pnpm workspace, CI, shared schemas, owner and guest APIs, MongoDB models, transaction tests, and API security regression suite exist. Phase 2 has a responsive dashboard shell, owner auth, a server-verified session guard, and project list/create screens. Project setup detail, feedback screens, widget UI, and Docker deployment have not been implemented.
 - **Working name:** PinDrop. It is a placeholder and may be renamed consistently before implementation.
 - **MVP target:** Self-hosted staging-site widget and owner dashboard with no-login review links, anchored pins, replies, triage statuses, deep-link jump-back, and bounded technical context.
 - **Documentation present:** Root `README.md` plus `docs/prd.md`, `docs/architecture.md`, `docs/design.md`, `docs/rules.md`, `docs/task.md`, `docs/build-plan.md`, and this file.
-- **Next executable step:** P2.3 projects list and form in [task.md](task.md).
+- **Next executable step:** P2.4 project setup detail in [task.md](task.md).
 
 ## Locked Architectural Decisions
 
@@ -37,9 +37,10 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 - A pin's stored `pageUrl` is origin + pathname. Query parameters and fragments, especially `pindrop_token`, are excluded. Page matching and list access use this normalized key.
 - A dashboard **Open on site** action issues a fresh 14-day link because token hashes cannot be reversed. The action must disclose that it creates a new bearer capability.
 - The widget's closed Shadow DOM does not make the token private from other scripts running on the staging origin; use trusted staging sites and a no-referrer policy.
-- The shared package has seven schema tests, the API has fifteen integration/unit tests, and Web has three component/unit tests. The widget test runner still executes zero cases until its planned phase. Web tests use jsdom and React `act`; Next Link schedules idle updates, so flush those before the test ends.
+- The shared package has seven schema tests, the API has fifteen integration/unit tests, and Web has six component/unit tests. The widget test runner still executes zero cases until its planned phase. Web tests use jsdom and React `act`; Next Link schedules idle updates, so flush those before the test ends.
 - The Web dashboard shell uses CSS custom properties for light/dark tokens and a persisted `pindrop-theme` choice. The `(dashboard)` route group has a server-side `/auth/me` guard; login/register remain outside it. Its shared Dialog traps/restores focus, and Field associates validation text with controls.
 - The owner session cookie uses Path=/ so server-rendered dashboard routes receive it. The HttpOnly, SameSite=Lax, production Secure, and exact Origin checks remain in force. `GET /auth/registration-status` gives the first-run screen an availability hint; atomic registration remains the authority. A Next proxy supplies the requested dashboard path to the layout, and `safeReturnTo` accepts only local dashboard routes.
+- `/` redirects to `/projects`. The project list fetches 12 rows per API cursor, displays API open-pin counts, and searches loaded rows only. Include archived restarts the cursor; in-flight old responses are ignored. The create form always includes the site origin and lets the owner add exact extra origins. Project cards remain informational until P2.4 adds the detail route.
 - API tests start a disposable local `mongod` single-node replica set when available. GitHub CI starts `mongo:8.0` and supplies `PINDROP_TEST_MONGODB_URI`; the fixture initiates the replica set. A plain standalone MongoDB server cannot verify the planned transactions.
 - Mongoose models use `strict: true`; `strict: 'throw'` interfered with Mongoose 9 transaction rollback bookkeeping for nested documents. Shared/API Zod schemas reject unknown write fields before persistence.
 - API errors use one JSON envelope with a generated request ID. Validation detail text is fixed by issue category, so rejected values and arbitrary unknown field names are not echoed. Rate-limit keys are SHA-256 hashes in bounded process memory; multi-replica deployment still requires a shared limiter.
@@ -58,7 +59,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 
 ## Active Phase
 
-**Phase 2 — Dashboard Web App.** Phases 0 and 1 plus P2.1–P2.2 are complete. Next is P2.3 projects list and form; the widget test runner still has no UI tests.
+**Phase 2 — Dashboard Web App.** Phases 0 and 1 plus P2.1–P2.3 are complete. Next is P2.4 project setup detail; the widget test runner still has no UI tests.
 
 ## Session Changelog
 
@@ -82,6 +83,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 | 16 | 2026-12-28 | API security regression (P1.11) | Added a MongoDB HTTP security suite covering cross-owner/project IDs, spoofed page URLs, HTML-looking comment text, missing Origin, registration closure, safe 5xx logging, and all 11 documented API error codes. Server-error logs now contain fixed metadata only. Frozen offline install, typecheck, lint, build, and test passed locally (7 shared and 15 API tests). Phase 1 API exit criteria are met. [GitHub CI run 52315560439](https://github.com/uixPhuke/pindrop/actions/runs/52315560439) passed on `2a7167a`. | Begin P2.1 dashboard shell and design tokens. |
 | 17 | 2026-12-28 | Dashboard shell and controls (P2.1) | Added light/dark tokens, persisted theme choice, 240 px desktop sidebar and 320 px mobile header, skip link, Button, Field, StatusBadge, and focus-trapped Dialog. Moved the placeholder root page under the `(dashboard)` layout. Frozen lockfile install, typecheck, lint, build, and full test suite passed locally (7 shared, 15 API, 2 Web tests); the offline install first found an uncached existing `argon2` tarball, then the frozen install restored it. Browser smoke checked desktop light/dark, 320 px layout, and keyboard skip-link focus. [GitHub CI run 52474285577](https://github.com/uixPhuke/pindrop/actions/runs/52474285577) passed on `e207624`. | Begin P2.2 owner auth screens and session handling. |
 | 18 | 2026-12-31 | Owner Web auth (P2.2) | Added first-run registration and login screens, closed-registration status, typed Web API client, account sign-out control, server-verified dashboard guard, and local-only return paths. Changed owner cookie Path to `/` for server rendering and updated the API contract and tests. Frozen lockfile install, typecheck, lint, build, and full tests passed locally (7 shared, 15 API, 3 Web). Disposable MongoDB plus Web HTTP smoke covered guard, register, closed state, invalid login, logout, and login; browser smoke covered form validation and 320 px fit. [GitHub CI run 53013827456](https://github.com/uixPhuke/pindrop/actions/runs/53013827456) passed on `4ed80ff`. | Begin P2.3 projects list and form. |
+| 19 | 2027-01-01 | Project list and creation (P2.3) | Replaced the placeholder root with a redirect to `/projects`; added a responsive project list with loaded-row search, archive toggle, open-pin counts, empty/error states, and 12-row cursor pagination. Added a new-project form with shared Zod validation and exact origin chips, plus client API methods. Local typecheck, lint, build, and full tests passed (7 shared, 15 API, 6 Web); disposable Web/API/MongoDB HTTP smoke covered guard, page rendering, origin rejection, create, and list. Headless Chrome confirmed the protected form at 320 px has no horizontal overflow. | Begin P2.4 project detail and embed setup. |
 
 For future entries, record the phase/task IDs, files or API behavior changed, exact commands and results, decisions made, unresolved risks, and the next task. Append rows; do not rewrite past entries to imply work that was not done.
 
