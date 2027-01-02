@@ -46,7 +46,7 @@ export function AppShell({ children, projectName, ownerEmail }: { children: Reac
     else document.documentElement.dataset.theme = next;
     try { window.localStorage.setItem(storageKey, next); } catch { /* Theme still works for this visit. */ }
   };
-  const context = projectName ?? 'All projects';
+  const context = projectName ?? (pathname?.startsWith('/projects/') ? 'Project workspace' : 'All projects');
   const brand = (
     <div className="flex items-center gap-3">
       <span className="brand-mark" aria-hidden="true">P</span>

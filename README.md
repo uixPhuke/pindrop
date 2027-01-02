@@ -4,7 +4,7 @@
 
 PinDrop is a planned open-source alternative to hosted website review tools such as Markup.io and BugHerd. A developer will add one script tag to a staging site, send a review link, and receive comments pinned to the elements clients are looking at. Owners will triage feedback in a dashboard and jump back to each pin on the live page.
 
-**Project status:** Phases 0 and 1 and the first three dashboard milestones are complete. The pnpm monorepo, responsive Web shell, owner registration and login screens, session-guarded dashboard, project list and creation form, shared schemas, MongoDB models, project management API, review links, owner pin triage, guest feedback APIs, security tests, and CI exist; project setup detail, feedback dashboard screens, the widget, Docker stack, and deployable release do not. The working name may change. Start with the [build plan](docs/build-plan.md) and [implementation checklist](docs/task.md) if you want to help build v1; there are no production installation instructions yet.
+**Project status:** Phases 0 and 1 and the first four dashboard milestones are complete. The pnpm monorepo, responsive Web shell, owner registration and login screens, session-guarded dashboard, project list, creation and setup detail screens, shared schemas, MongoDB models, project management API, review links, owner pin triage, guest feedback APIs, security tests, and CI exist; review-link management and feedback dashboard screens, the widget, Docker stack, and deployable release do not. The working name may change. Start with the [build plan](docs/build-plan.md) and [implementation checklist](docs/task.md) if you want to help build v1; there are no production installation instructions yet.
 
 ## Why PinDrop?
 
@@ -64,7 +64,7 @@ The intended embed shape is:
 ></script>
 ```
 
-`feedback.example.com` and `pk_example` are illustrative. The dashboard will generate the actual script tag after the widget and Web service are implemented. The staging site's Content Security Policy will need to allow that origin in `script-src` and `connect-src`.
+`feedback.example.com` and `pk_example` are illustrative. The project setup page now generates a script tag with the project's public key and configured Web origin, plus `script-src` and `connect-src` guidance. The `/widget.js` bundle is scheduled for Phase 3, so the generated tag is not yet operational.
 
 Production self-hosting is planned around an HTTPS reverse proxy, a persistent MongoDB volume, `docker-compose.yml`, and `.env.example`. Those deployment files do not exist yet. The implementation plan includes documenting setup, upgrades, and backups before a v1 release.
 

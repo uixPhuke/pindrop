@@ -1,4 +1,4 @@
-import { apiErrorResponseSchema, authResponseSchema, loginBodySchema, registerBodySchema, registrationStatusResponseSchema, projectCreateBodySchema, projectResponseSchema, projectsListResponseSchema, type ApiErrorCode, type LoginBody, type ProjectCreateBody, type RegisterBody } from '@pindrop/shared';
+import { apiErrorResponseSchema, authResponseSchema, loginBodySchema, objectIdSchema, projectCreateBodySchema, projectPatchBodySchema, projectResponseSchema, projectsListResponseSchema, registerBodySchema, registrationStatusResponseSchema, type ApiErrorCode, type LoginBody, type ProjectCreateBody, type ProjectPatchBody, type RegisterBody } from '@pindrop/shared';
 
 export class ApiRequestError extends Error {
   constructor(public readonly code: ApiErrorCode | 'network_error', message: string, public readonly status: number) { super(message); }
@@ -44,4 +44,14 @@ export async function listProjects(input: { includeArchived: boolean; cursor?: s
 
 export async function createProject(input: ProjectCreateBody) {
   return projectResponseSchema.parse(await post('/projects', projectCreateBodySchema.parse(input)));
+}
+
+export async function getProject(projectId: string) {
+  return projectResponseSchema.parse(await request(`/projects/${objectIdSchema.parse(projectId)}`));
+}
+
+export async function patchProject(projectId: string, input: ProjectPatchBody) {
+  return projectResponseSchema.parse(await request(`/projects/${objectIdSchema.parse(projectId)}`, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(projectPatchBodySchema.parse(input)),
+  }));
 }
