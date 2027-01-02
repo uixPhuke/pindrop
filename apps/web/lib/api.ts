@@ -1,4 +1,4 @@
-import { apiErrorResponseSchema, authResponseSchema, loginBodySchema, objectIdSchema, projectCreateBodySchema, projectPatchBodySchema, projectResponseSchema, projectsListResponseSchema, registerBodySchema, registrationStatusResponseSchema, type ApiErrorCode, type LoginBody, type ProjectCreateBody, type ProjectPatchBody, type RegisterBody } from '@pindrop/shared';
+import { apiErrorResponseSchema, authResponseSchema, loginBodySchema, objectIdSchema, projectCreateBodySchema, projectPatchBodySchema, projectResponseSchema, projectsListResponseSchema, registerBodySchema, registrationStatusResponseSchema, reviewLinkCreateBodySchema, reviewLinkCreateResponseSchema, reviewLinksListResponseSchema, type ApiErrorCode, type LoginBody, type ProjectCreateBody, type ProjectPatchBody, type RegisterBody, type ReviewLinkCreateBody } from '@pindrop/shared';
 
 export class ApiRequestError extends Error {
   constructor(public readonly code: ApiErrorCode | 'network_error', message: string, public readonly status: number) { super(message); }
@@ -54,4 +54,16 @@ export async function patchProject(projectId: string, input: ProjectPatchBody) {
   return projectResponseSchema.parse(await request(`/projects/${objectIdSchema.parse(projectId)}`, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(projectPatchBodySchema.parse(input)),
   }));
+}
+
+export async function listReviewLinks(projectId: string) {
+  return reviewLinksListResponseSchema.parse(await request(`/projects/${objectIdSchema.parse(projectId)}/review-links`));
+}
+
+export async function createReviewLink(projectId: string, input: ReviewLinkCreateBody) {
+  return reviewLinkCreateResponseSchema.parse(await post(`/projects/${objectIdSchema.parse(projectId)}/review-links`, reviewLinkCreateBodySchema.parse(input)));
+}
+
+export async function revokeReviewLink(projectId: string, linkId: string) {
+  await request(`/projects/${objectIdSchema.parse(projectId)}/review-links/${objectIdSchema.parse(linkId)}`, { method: 'DELETE' });
 }

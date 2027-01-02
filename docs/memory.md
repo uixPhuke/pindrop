@@ -4,11 +4,11 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 
 ## Current Project Status
 
-- **State:** Phases 0 and 1 are complete. The pnpm workspace, CI, shared schemas, owner and guest APIs, MongoDB models, transaction tests, and API security regression suite exist. Phase 2 has a responsive dashboard shell, owner auth, a server-verified session guard, and project list/create/setup detail screens. Review-link management, feedback screens, widget UI, and Docker deployment have not been implemented.
+- **State:** Phases 0 and 1 are complete. The pnpm workspace, CI, shared schemas, owner and guest APIs, MongoDB models, transaction tests, and API security regression suite exist. Phase 2 has a responsive dashboard shell, owner auth, a server-verified session guard, project list/create/setup detail screens, and review-link management. Feedback screens, widget UI, and Docker deployment have not been implemented.
 - **Working name:** PinDrop. It is a placeholder and may be renamed consistently before implementation.
 - **MVP target:** Self-hosted staging-site widget and owner dashboard with no-login review links, anchored pins, replies, triage statuses, deep-link jump-back, and bounded technical context.
 - **Documentation present:** Root `README.md` plus `docs/prd.md`, `docs/architecture.md`, `docs/design.md`, `docs/rules.md`, `docs/task.md`, `docs/build-plan.md`, and this file.
-- **Next executable step:** P2.5 review-link management in [task.md](task.md).
+- **Next executable step:** P2.6 feedback List and Kanban in [task.md](task.md).
 
 ## Locked Architectural Decisions
 
@@ -59,7 +59,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 
 ## Active Phase
 
-**Phase 2 — Dashboard Web App.** Phases 0 and 1 plus P2.1–P2.4 are complete. Next is P2.5 review-link management; the widget test runner still has no UI tests.
+**Phase 2 — Dashboard Web App.** Phases 0 and 1 plus P2.1–P2.5 are complete. Next is P2.6 feedback List and Kanban; the widget test runner still has no UI tests.
 
 ## Session Changelog
 
@@ -85,6 +85,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 | 18 | 2026-12-31 | Owner Web auth (P2.2) | Added first-run registration and login screens, closed-registration status, typed Web API client, account sign-out control, server-verified dashboard guard, and local-only return paths. Changed owner cookie Path to `/` for server rendering and updated the API contract and tests. Frozen lockfile install, typecheck, lint, build, and full tests passed locally (7 shared, 15 API, 3 Web). Disposable MongoDB plus Web HTTP smoke covered guard, register, closed state, invalid login, logout, and login; browser smoke covered form validation and 320 px fit. [GitHub CI run 53013827456](https://github.com/uixPhuke/pindrop/actions/runs/53013827456) passed on `4ed80ff`. | Begin P2.3 projects list and form. |
 | 19 | 2027-01-01 | Project list and creation (P2.3) | Replaced the placeholder root with a redirect to `/projects`; added a responsive project list with loaded-row search, archive toggle, open-pin counts, empty/error states, and 12-row cursor pagination. Added a new-project form with shared Zod validation and exact origin chips, plus client API methods. Local typecheck, lint, build, and full tests passed (7 shared, 15 API, 6 Web); disposable Web/API/MongoDB HTTP smoke covered guard, page rendering, origin rejection, create, and list. Headless Chrome confirmed the protected form at 320 px has no horizontal overflow. [GitHub CI run 53156152394](https://github.com/uixPhuke/pindrop/actions/runs/53156152394) passed on `8d66d0b`. | Begin P2.4 project detail and embed setup. |
 | 20 | 2027-01-02 | Project detail and embed setup (P2.4) | Added protected project detail, edit controls for name/site/exact origins, archive/restore, connection state from `lastWidgetSeenAt`, and a copyable script tag with CSP guidance. Local typecheck, lint, build, and full tests passed (7 shared, 15 API, 8 Web). Disposable Web/API/MongoDB HTTP smoke covered project GET/PATCH, invalid origins, archive/restore, and 404. Browser smoke covered navigation, snippet copy, edit, archive confirmation, focus return, and a 320 px layout. [GitHub CI run 53286987193](https://github.com/uixPhuke/pindrop/actions/runs/53286987193) passed on `357afc3`. | Begin P2.5 review-link management. |
+| 21 | 2027-01-02 | Review-link management (P2.5) | Added typed GET/POST/DELETE Web API methods, link creation and one-time URL copy dialog, existing link list with expiry/revocation states, and revoke confirmation. Local typecheck, lint, build, and full tests passed (7 shared, 15 API, 12 Web). The MongoDB-backed API suite covers token hashing, creation limits, and revocation; Web tests cover list privacy and confirmation. | Begin P2.6 feedback List and Kanban. |
 
 For future entries, record the phase/task IDs, files or API behavior changed, exact commands and results, decisions made, unresolved risks, and the next task. Append rows; do not rewrite past entries to imply work that was not done.
 
