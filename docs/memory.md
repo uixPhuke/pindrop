@@ -4,11 +4,11 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 
 ## Current Project Status
 
-- **State:** Phases 0 and 1 are complete. The pnpm workspace, CI, shared schemas, owner and guest APIs, MongoDB models, transaction tests, and API security regression suite exist. Phase 2 has a responsive dashboard shell, owner auth, a server-verified session guard, project list/create/setup detail screens, and review-link management. Feedback screens, widget UI, and Docker deployment have not been implemented.
+- **State:** Phases 0 and 1 are complete. The pnpm workspace, CI, shared schemas, owner and guest APIs, MongoDB models, transaction tests, and API security regression suite exist. Phase 2 has a responsive dashboard shell, owner auth, a server-verified session guard, project list/create/setup detail screens, review-link management, and feedback List/Kanban views. Pin detail UI, widget UI, and Docker deployment have not been implemented.
 - **Working name:** PinDrop. It is a placeholder and may be renamed consistently before implementation.
 - **MVP target:** Self-hosted staging-site widget and owner dashboard with no-login review links, anchored pins, replies, triage statuses, deep-link jump-back, and bounded technical context.
 - **Documentation present:** Root `README.md` plus `docs/prd.md`, `docs/architecture.md`, `docs/design.md`, `docs/rules.md`, `docs/task.md`, `docs/build-plan.md`, and this file.
-- **Next executable step:** P2.6 feedback List and Kanban in [task.md](task.md).
+- **Next executable step:** P2.7 pin detail panel and owner actions in [task.md](task.md).
 
 ## Locked Architectural Decisions
 
@@ -37,7 +37,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 - A pin's stored `pageUrl` is origin + pathname. Query parameters and fragments, especially `pindrop_token`, are excluded. Page matching and list access use this normalized key.
 - A dashboard **Open on site** action issues a fresh 14-day link because token hashes cannot be reversed. The action must disclose that it creates a new bearer capability.
 - The widget's closed Shadow DOM does not make the token private from other scripts running on the staging origin; use trusted staging sites and a no-referrer policy.
-- The shared package has seven schema tests, the API has fifteen integration/unit tests, and Web has eight component/unit tests. The widget test runner still executes zero cases until its planned phase. Web tests use jsdom and React `act`; Next Link schedules idle updates, so flush those before the test ends.
+- The shared package has seven schema tests, the API has fifteen integration/unit tests, and Web has fifteen component/unit tests. The widget test runner still executes zero cases until its planned phase. Web tests use jsdom and React `act`; Next Link schedules idle updates, so flush those before the test ends.
 - The Web dashboard shell uses CSS custom properties for light/dark tokens and a persisted `pindrop-theme` choice. The `(dashboard)` route group has a server-side `/auth/me` guard; login/register remain outside it. Its shared Dialog traps/restores focus, and Field associates validation text with controls.
 - The owner session cookie uses Path=/ so server-rendered dashboard routes receive it. The HttpOnly, SameSite=Lax, production Secure, and exact Origin checks remain in force. `GET /auth/registration-status` gives the first-run screen an availability hint; atomic registration remains the authority. A Next proxy supplies the requested dashboard path to the layout, and `safeReturnTo` accepts only local dashboard routes.
 - `/` redirects to `/projects`. The project list fetches 12 rows per API cursor, displays API open-pin counts, and searches loaded rows only. Include archived restarts the cursor; in-flight old responses are ignored. The create form always includes the site origin and lets the owner add exact extra origins. Project names link to a server-rendered detail route; edits preserve the same validation and allow exact origin changes. The setup dialog generates an embed tag from the Web origin and public key, with CSP guidance; `/widget.js` is not delivered until P3.1. A project is marked connected only after `lastWidgetSeenAt` is recorded by guest bootstrap. Archive asks for confirmation and can be reversed.
@@ -59,7 +59,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 
 ## Active Phase
 
-**Phase 2 — Dashboard Web App.** Phases 0 and 1 plus P2.1–P2.5 are complete. Next is P2.6 feedback List and Kanban; the widget test runner still has no UI tests.
+**Phase 2 — Dashboard Web App.** Phases 0 and 1 plus P2.1–P2.6 are complete. Next is P2.7 pin detail and owner actions; the widget test runner still has no UI tests.
 
 ## Session Changelog
 
@@ -86,6 +86,7 @@ This is the durable handoff for future Codex sessions and contributors. Read it 
 | 19 | 2027-01-01 | Project list and creation (P2.3) | Replaced the placeholder root with a redirect to `/projects`; added a responsive project list with loaded-row search, archive toggle, open-pin counts, empty/error states, and 12-row cursor pagination. Added a new-project form with shared Zod validation and exact origin chips, plus client API methods. Local typecheck, lint, build, and full tests passed (7 shared, 15 API, 6 Web); disposable Web/API/MongoDB HTTP smoke covered guard, page rendering, origin rejection, create, and list. Headless Chrome confirmed the protected form at 320 px has no horizontal overflow. [GitHub CI run 53156152394](https://github.com/uixPhuke/pindrop/actions/runs/53156152394) passed on `8d66d0b`. | Begin P2.4 project detail and embed setup. |
 | 20 | 2027-01-02 | Project detail and embed setup (P2.4) | Added protected project detail, edit controls for name/site/exact origins, archive/restore, connection state from `lastWidgetSeenAt`, and a copyable script tag with CSP guidance. Local typecheck, lint, build, and full tests passed (7 shared, 15 API, 8 Web). Disposable Web/API/MongoDB HTTP smoke covered project GET/PATCH, invalid origins, archive/restore, and 404. Browser smoke covered navigation, snippet copy, edit, archive confirmation, focus return, and a 320 px layout. [GitHub CI run 53286987193](https://github.com/uixPhuke/pindrop/actions/runs/53286987193) passed on `357afc3`. | Begin P2.5 review-link management. |
 | 21 | 2027-01-02 | Review-link management (P2.5) | Added typed GET/POST/DELETE Web API methods, link creation and one-time URL copy dialog, existing link list with expiry/revocation states, and revoke confirmation. Local typecheck, lint, build, and full tests passed (7 shared, 15 API, 12 Web). The MongoDB-backed API suite covers token hashing, creation limits, and revocation; Web tests cover list privacy and confirmation. [GitHub CI run 53288521661](https://github.com/uixPhuke/pindrop/actions/runs/53288521661) passed on `fe5d5d4`. | Begin P2.6 feedback List and Kanban. |
+| 22 | 2027-01-02 | Feedback List and Kanban (P2.6) | Added protected project feedback page, API-backed status/path/device filters, 30-pin cursor pagination, List and three-column Kanban, loading/error/empty states, and keyboard-operable view controls. Local typecheck, lint, build, and full tests passed (7 shared, 15 API, 15 Web). Web tests cover scoped query parameters, plain-text cards, pagination, and view toggle. Pin selection and owner actions follow in P2.7. | Begin P2.7 pin detail panel and owner actions. |
 
 For future entries, record the phase/task IDs, files or API behavior changed, exact commands and results, decisions made, unresolved risks, and the next task. Append rows; do not rewrite past entries to imply work that was not done.
 

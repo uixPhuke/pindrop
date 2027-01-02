@@ -1,4 +1,4 @@
-import { apiErrorResponseSchema, authResponseSchema, loginBodySchema, objectIdSchema, projectCreateBodySchema, projectPatchBodySchema, projectResponseSchema, projectsListResponseSchema, registerBodySchema, registrationStatusResponseSchema, reviewLinkCreateBodySchema, reviewLinkCreateResponseSchema, reviewLinksListResponseSchema, type ApiErrorCode, type LoginBody, type ProjectCreateBody, type ProjectPatchBody, type RegisterBody, type ReviewLinkCreateBody } from '@pindrop/shared';
+import { apiErrorResponseSchema, authResponseSchema, loginBodySchema, objectIdSchema, ownerPinsListResponseSchema, projectCreateBodySchema, projectPatchBodySchema, projectResponseSchema, projectsListResponseSchema, registerBodySchema, registrationStatusResponseSchema, reviewLinkCreateBodySchema, reviewLinkCreateResponseSchema, reviewLinksListResponseSchema, type ApiErrorCode, type DeviceClass, type LoginBody, type PinStatus, type ProjectCreateBody, type ProjectPatchBody, type RegisterBody, type ReviewLinkCreateBody } from '@pindrop/shared';
 
 export class ApiRequestError extends Error {
   constructor(public readonly code: ApiErrorCode | 'network_error', message: string, public readonly status: number) { super(message); }
@@ -66,4 +66,15 @@ export async function createReviewLink(projectId: string, input: ReviewLinkCreat
 
 export async function revokeReviewLink(projectId: string, linkId: string) {
   await request(`/projects/${objectIdSchema.parse(projectId)}/review-links/${objectIdSchema.parse(linkId)}`, { method: 'DELETE' });
+}
+
+export interface FeedbackQuery { status?: PinStatus | undefined; pagePath?: string | undefined; device?: DeviceClass | undefined; cursor?: string; signal?: AbortSignal }
+
+export async function listFeedback(projectId: string, input: FeedbackQuery) {
+  const query = new URLSearchParams({ limit: '30' });
+  if (input.status) query.set('status', input.status);
+  if (input.pagePath) query.set('pagePath', input.pagePath);
+  if (input.device) query.set('device', input.device);
+  if (input.cursor) query.set('cursor', input.cursor);
+  return ownerPinsListResponseSchema.parse(await request(`/projects/${objectIdSchema.parse(projectId)}/pins?${query}`, input.signal ? { signal: input.signal } : {}));
 }
