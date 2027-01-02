@@ -8,7 +8,7 @@ import { pinSummarySchema } from '@pindrop/shared';
 import { FeedbackBoard } from '../components/FeedbackBoard';
 import { FeedbackList } from '../components/FeedbackList';
 import { FeedbackPage } from '../components/FeedbackPage';
-import { listFeedback } from '../lib/api';
+import { createOwnerReply, listFeedback, updatePinStatus } from '../lib/api';
 
 const projectId = 'aaaaaaaaaaaaaaaaaaaaaaaa';
 const pin = pinSummarySchema.parse({
@@ -84,4 +84,54 @@ test('feedback page loads cursor pages and switches keyboard-accessible views', 
     assert.ok(container.querySelector('[aria-label="Feedback board"]'));
     await act(async () => { root.unmount(); });
   } finally { globalThis.fetch = originalFetch; dom.window.close(); }
+});
+
+test('pin detail opens from the list and closes without losing loaded feedback', { timeout: 5000 }, async () => {
+  const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: `https://feedback.example.com/projects/${projectId}/feedback` });
+  for (const name of ['window', 'self', 'document', 'HTMLElement', 'Node', 'Event', 'MouseEvent', 'KeyboardEvent', 'FocusEvent'] as const) {
+    Object.defineProperty(globalThis, name, { configurable: true, value: name === 'window' || name === 'self' ? dom.window : dom.window[name] });
+  }
+  Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', { configurable: true, value: true });
+  const container = dom.window.document.getElementById('root');
+  assert.ok(container);
+  const root = createRoot(container);
+  const originalFetch = globalThis.fetch;
+  const urls: string[] = [];
+  globalThis.fetch = async (input) => {
+    const url = String(input); urls.push(url);
+    const payload = url.endsWith(`/pins/${pin.id}`) ? { pin: { ...pin, context: { ...pin.context, userAgent: 'Safari test', consoleErrors: [] } }, replies: [{ id: 'cccccccccccccccccccccccc', pinId: pin.id, author: { kind: 'guest', displayName: 'Alex' }, body: '<check this button>', createdAt: pin.createdAt }] } : { items: [pin], nextCursor: null };
+    return new Response(JSON.stringify(payload), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  };
+  try {
+    await act(async () => { root.render(<FeedbackPage projectId={projectId} projectName="Site" />); });
+    const trigger = container.querySelector<HTMLButtonElement>('button[aria-label^="View pin from"]');
+    assert.ok(trigger);
+    await act(async () => { trigger.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })); });
+    assert.ok(dom.window.document.querySelector('[role="dialog"]'));
+    assert.match(dom.window.document.body.textContent ?? '', /Technical details/);
+    assert.match(dom.window.document.body.textContent ?? '', /<check this button>/);
+    assert.equal(urls.length, 2);
+    await act(async () => { dom.window.document.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+    assert.equal(dom.window.document.querySelector('[role="dialog"]'), null);
+    assert.match(container.textContent ?? '', /1 loaded pin/);
+    assert.equal(urls.length, 2);
+    await act(async () => { root.unmount(); });
+  } finally { globalThis.fetch = originalFetch; dom.window.close(); }
+});
+
+test('owner status and reply actions use the scoped write endpoints', async () => {
+  const originalFetch = globalThis.fetch;
+  const calls: Array<{ path: string; method: string; body: string }> = [];
+  globalThis.fetch = async (input, init) => {
+    calls.push({ path: String(input), method: init?.method ?? 'GET', body: String(init?.body) });
+    const payload = init?.method === 'PATCH' ? { pin: { ...pin, status: 'resolved', context: { ...pin.context, userAgent: 'Safari test', consoleErrors: [] } } } : { reply: { id: 'cccccccccccccccccccccccc', pinId: pin.id, author: { kind: 'owner', displayName: 'Owner' }, body: 'Fixed in staging.', createdAt: pin.createdAt } };
+    return new Response(JSON.stringify(payload), { status: init?.method === 'PATCH' ? 200 : 201, headers: { 'Content-Type': 'application/json' } });
+  };
+  try {
+    assert.equal((await updatePinStatus(projectId, pin.id, 'resolved')).pin.status, 'resolved');
+    assert.equal((await createOwnerReply(projectId, pin.id, 'Fixed in staging.')).reply.body, 'Fixed in staging.');
+    assert.deepEqual(calls.map(({ method, body }) => [method, JSON.parse(body)]), [['PATCH', { status: 'resolved' }], ['POST', { body: 'Fixed in staging.' }]]);
+    assert.equal(calls[0]?.path, `/api/v1/projects/${projectId}/pins/${pin.id}`);
+    assert.equal(calls[1]?.path, `/api/v1/projects/${projectId}/pins/${pin.id}/replies`);
+  } finally { globalThis.fetch = originalFetch; }
 });

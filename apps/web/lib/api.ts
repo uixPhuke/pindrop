@@ -1,4 +1,4 @@
-import { apiErrorResponseSchema, authResponseSchema, loginBodySchema, objectIdSchema, ownerPinsListResponseSchema, projectCreateBodySchema, projectPatchBodySchema, projectResponseSchema, projectsListResponseSchema, registerBodySchema, registrationStatusResponseSchema, reviewLinkCreateBodySchema, reviewLinkCreateResponseSchema, reviewLinksListResponseSchema, type ApiErrorCode, type DeviceClass, type LoginBody, type PinStatus, type ProjectCreateBody, type ProjectPatchBody, type RegisterBody, type ReviewLinkCreateBody } from '@pindrop/shared';
+import { apiErrorResponseSchema, authResponseSchema, loginBodySchema, objectIdSchema, ownerPinsListResponseSchema, ownerReplyBodySchema, pinDetailResponseSchema, pinResponseSchema, pinStatusPatchBodySchema, projectCreateBodySchema, projectPatchBodySchema, projectResponseSchema, projectsListResponseSchema, registerBodySchema, registrationStatusResponseSchema, replyCreateResponseSchema, reviewLinkCreateBodySchema, reviewLinkCreateResponseSchema, reviewLinksListResponseSchema, type ApiErrorCode, type DeviceClass, type LoginBody, type PinStatus, type ProjectCreateBody, type ProjectPatchBody, type RegisterBody, type ReviewLinkCreateBody } from '@pindrop/shared';
 
 export class ApiRequestError extends Error {
   constructor(public readonly code: ApiErrorCode | 'network_error', message: string, public readonly status: number) { super(message); }
@@ -77,4 +77,22 @@ export async function listFeedback(projectId: string, input: FeedbackQuery) {
   if (input.device) query.set('device', input.device);
   if (input.cursor) query.set('cursor', input.cursor);
   return ownerPinsListResponseSchema.parse(await request(`/projects/${objectIdSchema.parse(projectId)}/pins?${query}`, input.signal ? { signal: input.signal } : {}));
+}
+
+function pinPath(projectId: string, pinId: string): string {
+  return `/projects/${objectIdSchema.parse(projectId)}/pins/${objectIdSchema.parse(pinId)}`;
+}
+
+export async function getPinDetail(projectId: string, pinId: string) {
+  return pinDetailResponseSchema.parse(await request(pinPath(projectId, pinId)));
+}
+
+export async function updatePinStatus(projectId: string, pinId: string, status: PinStatus) {
+  const body = pinStatusPatchBodySchema.parse({ status });
+  return pinResponseSchema.parse(await request(pinPath(projectId, pinId), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }));
+}
+
+export async function createOwnerReply(projectId: string, pinId: string, body: string) {
+  const input = ownerReplyBodySchema.parse({ body });
+  return replyCreateResponseSchema.parse(await post(`${pinPath(projectId, pinId)}/replies`, input));
 }

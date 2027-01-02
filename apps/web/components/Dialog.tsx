@@ -6,9 +6,9 @@ import { Button } from './Button';
 
 const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export interface DialogProps { open: boolean; title: string; onClose: () => void; children: ReactNode }
+export interface DialogProps { open: boolean; title: string; onClose: () => void; children: ReactNode; side?: boolean }
 
-export function Dialog({ open, title, onClose, children }: DialogProps) {
+export function Dialog({ open, title, onClose, children, side = false }: DialogProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -47,8 +47,8 @@ export function Dialog({ open, title, onClose, children }: DialogProps) {
 
   if (!open) return null;
   return createPortal(
-    <div className="pd-dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-      <div className="pd-dialog" ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+    <div className={`pd-dialog-backdrop${side ? ' pd-dialog-backdrop-side' : ''}`} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <div className={`pd-dialog${side ? ' pd-dialog-side' : ''}`} ref={panelRef} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         <div className="flex items-start justify-between gap-4">
           <h2 id={titleId} className="text-xl font-semibold tracking-tight">{title}</h2>
           <Button variant="ghost" aria-label="Close dialog" onClick={onClose}>Close</Button>
